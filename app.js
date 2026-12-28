@@ -92,14 +92,14 @@ async function start() {
   $('#guide-link').href = '#p/' + repos[0];
   if (PRINTABLES) $('#printables').innerHTML = `<a href="${PRINTABLES}" target="_blank">Printables</a>`;
 
-  // photos: add images/build-1.jpg, -2, -3 to the main repo and they appear
-  for (const n of [1, 2, 3]) {
-    const i = new Image();
-    i.alt = 'Finished build ' + n;
-    $('#photos').append(i);
-    i.onerror = () => placeholder(i);
-    i.src = `${raw(repos[0])}images/build-${n}.jpg`;
-  }
+  $('#nav-guide').href = '#p/' + repos[0];
+  // file names become download links once the file exists in the main repo
+  document.querySelectorAll('[data-file]').forEach(async li => {
+    const path = li.dataset.file;
+    const ok = await fetch(raw(repos[0]) + path, { method: 'HEAD' }).then(x => x.ok).catch(() => false);
+    if (ok) li.innerHTML = `<a href="${gh(repos[0])}/raw/HEAD/${path}">${li.textContent}</a>`;
+    else li.insertAdjacentHTML('beforeend', ' <small>coming soon</small>');
+  });
 
   for (const r of repos) {
     const row = document.createElement('div');
@@ -132,3 +132,15 @@ async function start() {
 $('#trouble').innerHTML = '<p class="none">No common problems listed yet. If you are stuck, use the contact options below.</p>';
 addEventListener('hashchange', route);
 start();
+
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-part]');
+  if (p) {
+    const peek = $('#peek'), box = peek.querySelector('.md');
+    box.dataset.repo = '';
+    box.replaceChildren($('#t-' + p.dataset.part).content.cloneNode(true));
+    if (!peek.open) peek.showModal();
+    peek.scrollTop = 0;
+  }
+  if (e.target.id === 'discord') navigator.clipboard.writeText('ftech').then(() => e.target.textContent = 'Copied ftech');
+});
