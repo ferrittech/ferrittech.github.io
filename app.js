@@ -27,7 +27,9 @@ async function guide(r){const box=$('#guide'),main=r===repos[0];box.dataset.r=r;
     const el=render(c,r),h=el.querySelector('h2'),title=h?h.textContent:'Guide';h?.remove();add(title,[...el.childNodes])});
   if(!main)return;
   add('Files',html(tpl('files')));
-  body.querySelectorAll('.fc li').forEach(async li=>{const a=li.querySelector('a'),name=li.firstElementChild.textContent.trim();
+  checkFiles(body)}
+
+function checkFiles(box){const r=repos[0];box.querySelectorAll('.fc li').forEach(async li=>{const a=li.querySelector('a'),name=li.firstElementChild.textContent.trim();
     const path=a?a.getAttribute('href'):(name.endsWith('.step')?'STEP%20Files/':'Shell/')+encodeURIComponent(name);
     const ok=await fetch(raw(r)+path,{method:'HEAD'}).then(x=>x.ok).catch(()=>false);
     li.innerHTML=ok?`<a href="${gh(r)}/raw/HEAD/${path}">${name}</a>`:`<span>${name}</span><em>coming soon</em>`})}
@@ -60,7 +62,7 @@ track.onpointerup=track.onpointercancel=()=>{down=null;track.classList.remove('d
 function route(){const h=location.hash.slice(1),r=h.startsWith('g/')&&h.slice(2);$('dialog').close();
   $('#home').hidden=!!r||h==='guides';$('#guides').hidden=h!=='guides';$('#guide').hidden=!r;
   if(r&&repos.includes(r))guide(r);
-  if(h==='contact')$('#contact').scrollIntoView();else scrollTo({top:0,behavior:'instant'})}
+  if(h==='contact'||h==='files')$('#'+h).scrollIntoView();else scrollTo({top:0,behavior:'instant'})}
 addEventListener('click',e=>{
   if(e.target.id==='discord')navigator.clipboard.writeText('ftech').then(()=>e.target.textContent='Copied ftech');
   if(e.target.closest('dialog>button'))$('dialog').close();
@@ -69,4 +71,24 @@ addEventListener('click',e=>{
   else if(a.hash===location.hash){e.preventDefault();route()}});
 addEventListener('hashchange',route);
 if(PRINTABLES)$('#printables').innerHTML=`<a href="${PRINTABLES}">Printables</a>`;
-fetch('projects.txt',{cache:'no-cache'}).then(x=>x.text()).then(t=>{repos=t.split('\n').map(x=>x.trim()).filter(Boolean);tiles();route()});
+fetch('projects.txt',{cache:'no-cache'}).then(x=>x.text()).then(t=>{repos=t.split('\n').map(x=>x.trim()).filter(Boolean);tiles();checkFiles($('#home'));route()});
+
+// carousel thumbnails and current slide
+slides.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',s.textContent);b.innerHTML=`<img src="${s.querySelector('img').src}" alt="">`;
+  b.onclick=()=>track.scrollTo({left:i*(s.offsetWidth+16),behavior:'smooth'});$('.th').append(b)});
+const mark=()=>{const n=Math.round(track.scrollLeft/(slides[0].offsetWidth+16))||0;slides.forEach((s,i)=>s.classList.toggle('cur',i===n));$$('.th button').forEach((b,i)=>b.classList.toggle('cur',i===n))};
+track.addEventListener('scroll',mark,{passive:true});mark();
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{threshold:.05});
+$$('.rv').forEach(e=>io.observe(e));
+// linework follows the cursor
+const hero=$('.hero'),stage=$('.stage');
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  hero.onpointermove=e=>{const r=hero.getBoundingClientRect();stage.style.transform=`translate(${((e.clientX-r.left)/r.width-.5)*24}px,${((e.clientY-r.top)/r.height-.5)*18}px)`};
+  hero.onpointerleave=()=>stage.style.transform=''}
+// bending glass on the top bar (Chrome and Edge only, others keep the blur)
+if(navigator.userAgentData){const bar=$('header'),map=$('#map');
+  new ResizeObserver(()=>{const w=bar.offsetWidth,h=bar.offsetHeight,edge=22;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><linearGradient id="x"><stop stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#00f"/><stop offset="1" stop-color="#000"/></linearGradient><rect width="100%" height="100%" fill="#000"/><rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="${edge}" y="${edge/2}" width="${w-edge*2}" height="${h-edge}" rx="${(h-edge)/2}" fill="#800080" style="filter:blur(9px)"/></svg>`;
+    map.setAttribute('href','data:image/svg+xml,'+encodeURIComponent(svg));map.setAttribute('width',w);map.setAttribute('height',h);
+    document.documentElement.classList.add('lens')}).observe(bar)}
