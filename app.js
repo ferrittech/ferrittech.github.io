@@ -15,7 +15,7 @@ const readme = r => cache[r] ||= fetch(raw(r) + 'README.md').then(x => {
 
 function placeholder(img, text) {
   const d = document.createElement('div');
-  d.className = 'ph'; d.textContent = text || 'Photo coming soon';
+  d.className = img.className ? 'ph ' + img.className : 'ph'; d.textContent = text || 'Photo coming soon';
   img.replaceWith(d);
 }
 
@@ -103,9 +103,12 @@ async function start() {
 
   for (const r of repos) {
     const row = document.createElement('div');
-    row.className = 'row';
-    row.innerHTML = `<div><h3>${r.replace(/_/g, ' ')}</h3><p></p></div><a href="#p/${r}">Read guide</a><a class="btn" href="${zip(r)}">Download ZIP</a>`;
+    row.className = 'tile';
+    row.innerHTML = `<img class="art" alt=""><h3>${r.replace(/_/g, ' ')}</h3><p></p><div class="acts"><a class="btn" href="#p/${r}">Read guide</a><a href="${zip(r)}">Download ZIP</a></div>`;
     $('#list').append(row);
+    const art = row.querySelector('.art');
+    art.onerror = () => { placeholder(art, 'Linework coming soon'); };
+    art.src = r === repos[0] ? 'assets/shell.png' : raw(r) + 'images/linework.png';
     readme(r).then(md => {
       const el = render(md, r);
       const h1 = el.querySelector('h1');

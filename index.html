@@ -1,19 +1,25 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ferrit tech | Custom iPod hardware</title><link rel="icon" href="assets/mark.svg">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<header><a href="#top"><img src="assets/wordmark.png" alt="ferrit tech"></a><nav><a href="#builds">Builds</a><a href="#files">3D files</a><a href="#help">Troubleshooting</a><a href="#contact">Contact</a></nav></header>
+<link rel="stylesheet" href="style.css?v=2"></head><body>
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header><a href="#top"><img src="assets/wordmark.png" alt="ferrit tech"></a><nav><a href="#overview">Overview</a><a href="#builds">Builds</a><a href="#projects">Projects</a><a href="#help">Help</a><a href="#contact">Contact</a></nav></header>
 <main id="home">
-<section id="top" class="hero"><div><h1>iPod Video and Classic, rebuilt</h1><p>A screw-together backplate for 5th to 7th gen with USB-C, Bluetooth, haptics and a 4000 mAh battery.</p><a class="btn" id="guide-link">Read the build guide</a></div><img src="assets/shell.png" alt="Line drawing of the shell"></section>
-<section id="builds"><h2>Finished builds</h2><div class="grid" id="photos"></div></section>
-<section id="files"><h2>3D files</h2><div id="list"></div></section>
-<section id="help"><h2>Troubleshooting</h2><div id="trouble" class="md"></div></section>
-<section id="contact"><h2>Contact and support</h2><p>Stuck on a build, or want one made for you?</p>
-<p><a class="btn" href="mailto:fourief460@gmail.com?subject=Help%20with%20my%20build">Get help</a> <a class="btn alt" href="mailto:fourief460@gmail.com?subject=Custom%20build">Ask about a build</a></p>
-<p>Discord: ftech</p><p><a href="https://www.reddit.com/user/F_Tech_/" target="_blank">Reddit</a> <span id="printables"></span></p></section>
+<section id="top" class="g hero"><div class="c1"><h1>iPod 5G-7G<br>Shell V5</h1><p>A screw-together backplate for the iPod Video and Classic, built around modern parts.</p><a class="btn" id="guide-link">Read the build guide</a> <a class="btn alt" href="#projects">All projects</a></div><img class="c2" src="assets/shell.png" alt="Line drawing of the shell"></section>
+<section id="overview" class="g"><h2 class="side">More inside, same iPod</h2><div class="wide g4">
+<div class="tile"><h3>USB-C</h3><p>Charging and USB 2.0 data. The 30-pin port stays.</p></div>
+<div class="tile"><h3>Bluetooth</h3><p>Built-in transmitter with its own button and lights.</p></div>
+<div class="tile"><h3>Haptics</h3><p>An iPhone XS Taptic Engine.</p></div>
+<div class="tile"><h3>4000 mAh</h3><p>Custom battery from a Note 9 cell.</p></div></div></section>
+<section id="builds" class="g"><h2 class="all">Finished builds</h2><div class="all mosaic" id="photos"></div></section>
+<section id="projects" class="g"><h2 class="all">Projects</h2><div class="all g bento" id="list"></div></section>
+<section id="help" class="g"><h2 class="side">Troubleshooting</h2><div class="wide tile md" id="trouble"></div></section>
+<section id="contact" class="g"><div class="c1"><h2>Contact and support</h2><p>Stuck on a build, or want one made for you?</p></div>
+<div class="tile t1"><h3>Get help</h3><p>Email, or find me on Discord: ftech</p><a class="btn" href="mailto:fourief460@gmail.com?subject=Help%20with%20my%20build">Email for help</a></div>
+<div class="tile t2"><h3>Commission a build</h3><p><a href="https://www.reddit.com/user/F_Tech_/" target="_blank">Reddit</a> <span id="printables"></span></p><a class="btn alt" href="mailto:fourief460@gmail.com?subject=Custom%20build">Ask about a build</a></div></section>
 </main>
-<main id="guide" hidden><article class="md"></article></main>
+<main id="guide" hidden><article class="md tile"></article></main>
 <dialog id="peek"><button>Close</button><article class="md"></article></dialog>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-<script src="app.js"></script></body></html>
+<script src="app.js?v=2"></script></body></html>
