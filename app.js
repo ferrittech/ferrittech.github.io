@@ -73,15 +73,11 @@ const prog=gl.createProgram();[[35633,'attribute vec2 p;void main(){gl_Position=
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float blob(vec2 p,vec2 c,float k){vec2 d=p-c;return exp(-dot(d,d)*k);}
-void main(){vec2 u=gl_FragCoord.xy/r,a=vec2(r.x/r.y,1.),p=u*a;
-float f=fract(gl_FragCoord.x/84.)-.5;p.x+=f*.11;
-vec3 col=vec3(.071,.078,.084);
-col=mix(col,vec3(.17,.29,.34),.75*blob(p,vec2(.2+.07*sin(t*.09),.85+.05*cos(t*.07))*a,2.6));
-col=mix(col,vec3(.13,.21,.27),.8*blob(p,vec2(.88+.06*cos(t*.08),.2+.07*sin(t*.06))*a,3.));
-col=mix(col,vec3(.29,.38,.40),.22*blob(p,vec2(.55+.12*sin(t*.05),.45+.08*cos(t*.04))*a,9.));
-float lum=dot(col,vec3(.33));
-col+=lum*.07*exp(-pow((f+.28)*9.,2.))-lum*.09*smoothstep(.32,.5,abs(f));
-col+=(h(gl_FragCoord.xy+s*61.7)-.5)*.018;
+void main(){vec2 q=gl_FragCoord.xy,u=q/r;
+vec3 col=mix(vec3(.069,.076,.081),vec3(.094,.112,.122),smoothstep(0.,1.,u.y*.7+u.x*.3));
+vec2 d=vec2(sin(t*.05),cos(t*.04))*.6;
+float m=n(q/110.+d)*.5+n(q/34.-d)*.3+n(q/9.)*.2-.5;
+col+=m*.045+(h(q+s*61.7)-.5)*.04;
 gl_FragColor=vec4(col,1.);}`]].forEach(([type,src])=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)});
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){cv.remove();return}gl.useProgram(prog);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
