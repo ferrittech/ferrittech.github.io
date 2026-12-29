@@ -39,12 +39,12 @@ const hx=$('.hx-a'),nd=$('.nudge');let tx=0,ty=0,ts=1,cx=0,cy=0,cs=1;
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 hx.addEventListener('pointermove',e=>{const r=hx.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*22;ty=((e.clientY-r.top)/r.height-.5)*16;ts=1.025},{passive:true});
 ['pointerleave','pointercancel','pointerup'].forEach(n=>hx.addEventListener(n,e=>{if(n!=='pointerup'||e.pointerType!=='mouse'){tx=ty=0;ts=1}}));
-let raf;function ease(){cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;cs+=(ts-cs)*.07;nd.style.transform=`translate(${cx}px,${cy}px) scale(${cs})`;raf=Math.abs(tx-cx)+Math.abs(ty-cy)>.1||Math.abs(ts-cs)>.001?requestAnimationFrame(ease):0}['pointermove','pointerleave','pointerup'].forEach(n=>hx.addEventListener(n,()=>{raf||=requestAnimationFrame(ease)}))}addEventListener('hashchange',()=>setTimeout(nav));setTimeout(nav);
+let raf=0;const ease=()=>{cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;cs+=(ts-cs)*.07;nd.style.transform=`translate(${cx}px,${cy}px) scale(${cs})`;raf=Math.abs(tx-cx)+Math.abs(ty-cy)>.1||Math.abs(ts-cs)>.001?requestAnimationFrame(ease):0};['pointermove','pointerleave','pointerup'].forEach(n=>hx.addEventListener(n,()=>{raf||=requestAnimationFrame(ease)}))}addEventListener('hashchange',()=>setTimeout(nav));setTimeout(nav);
 // photos drift inside their frames as you scroll
 const ph=$$('.ph img'),drift=()=>ph.forEach(i=>{const r=i.parentNode.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)i.style.transform=`translateY(${((r.top+r.height/2)/innerHeight-.5)*-r.height*.1}px)`});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('scroll',drift,{passive:true});
-function go(){const h=location.hash.slice(1);if(repos.length&&(h==='guides'||h.startsWith('g/')||(h.startsWith('g-')&&!shown)))guide(h.slice(2)&&h.startsWith('g/')?h.slice(2):repos[0]);const ch=h.startsWith('g-')&&document.getElementById(h),t=v.find(x=>x.dataset.v===(ch||h.startsWith('g/')?'guides':h))||v[0];
-v.forEach(x=>x.classList.toggle('on',x===t));$$('header nav a').forEach(a=>a.classList.toggle('cur',a.hash==='#'+t.dataset.v));
+function go(){const h=location.hash.slice(1),g=h.startsWith('g/');if(repos.length&&(h==='guides'||g||(h.startsWith('g-')&&!shown)))guide(g?h.slice(2):repos[0]);const ch=h.startsWith('g-')&&document.getElementById(h),t=v.find(x=>x.dataset.v===(ch||g?'guides':h))||v[0];
+v.forEach(x=>x.classList.toggle('on',x===t));$$('header nav a').forEach(a=>a.classList.toggle('cur',a.hash==='#'+(t.dataset.v==='guides'?'pick':t.dataset.v)));
 document.documentElement.style.setProperty('--h',head.offsetHeight+'px');
 if(ch)ch.scrollIntoView({behavior:'instant'});else if(document.getElementById(h))document.getElementById(h).scrollIntoView();else scrollTo({top:0,behavior:'instant'});spy();mark();wait()}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
@@ -68,36 +68,65 @@ addEventListener('hashchange',()=>{if(location.hash==='#guides'&&gy)scrollTo({to
 ;
 (()=>{if(!matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)return;let last;
 const reset=()=>{if(last){last.style.transform='';last.style.borderColor=''}last=null};
-addEventListener('pointermove',e=>{const t=e.target.closest?.('.pt,.pic,.txt,.lead');if(t!==last)reset();if(!t)return;last=t;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=t.matches('.pt')?6:2;
-t.style.transform=`perspective(1000px) rotateX(${-y*m}deg) rotateY(${x*m}deg) translateY(-4px)`;t.style.borderColor='#86bccb88'},{passive:true});
+addEventListener('pointermove',e=>{const t=e.target.closest?.('.pt,.pic,.lead');if(t!==last)reset();if(!t)return;last=t;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=t.matches('.pt')?7:3;
+t.style.transform=`perspective(1000px) rotateX(${-y*m}deg) rotateY(${x*m}deg) translateY(-5px)`;t.style.borderColor='#86bccb80'},{passive:true});
 document.documentElement.addEventListener('mouseleave',reset)})();
-async function load(){
-repos=(await fetch('projects.txt',{cache:'no-cache'}).then(x=>x.text())).split('\n').map(x=>x.trim()).filter(Boolean);
-const main=repos[0],list=$('#list'),all=repos.some(r=>PARTS.adapter.test(r))?repos:[...repos,'adapter'];
-all.forEach(r=>{const soon=r==='adapter',b=document.createElement(soon?'button':'a');b.className='pt f';
-if(!soon)b.href=r===main?'#guides':'#g/'+r;else{b.type='button';b.dataset.part=r}
-const name=soon?'7G button to 5G click wheel adapter':r.replace(/_/g,' ');
-b.innerHTML=`<img class="art" alt=""><b>${name}</b><span>${soon?'Use metal buttons on a 5th gen. Coming later.':''}</span>`;list.append(b);const b2=b.cloneNode(true);$('#choose').append(b2);const i2=b2.querySelector('img');
-const i=b.querySelector('img');[i,i2].forEach(x=>x.onerror=()=>none(x,'Linework coming soon'));
-i.src=i2.src=r===main?document.querySelector('.loop').src:soon?'data:,':raw(r)+'images/linework.png';
-if(!soon)readme(r).then(md=>{const p=[...render(md,r).querySelectorAll('p')].find(p=>p.textContent.trim().length>40);if(p)[b,b2].forEach(x=>x.querySelector('span').textContent=p.textContent.split('. ')[0].replace(/\.?$/,'.'))}).catch(()=>{})});
-document.querySelectorAll('[data-file]').forEach(async li=>{const p=li.dataset.file;if((await fetch(raw(main)+p,{method:'HEAD'}).catch(()=>0)).ok){li.querySelector('span').innerHTML=`<a href="${gh(main)}/raw/HEAD/${p}">${li.textContent.replace('coming soon','')}</a>`;li.querySelector('em').remove()}});
-if(PRINTABLES)$('.cx-bar').insertAdjacentHTML('beforeend',`<a href="${PRINTABLES}"><i>Printables</i>ferrit tech</a>`);
-go()}
-let shown;
-async function guide(r){if(r===shown)return;shown=r;const main=repos[0],box=$('#chapters');box.textContent='Loading the guide...';$('.side').textContent='';$('.chap').textContent='';chs=[];side=[];
-$('[data-v=guides] h2').textContent=r===main?'Build guide':r.replace(/_/g,' ');$('[data-v=guides] blockquote').hidden=r!==main;
-try{const md=await readme(r);
-box.textContent='';if(shown!==r)return;(c=>c.length>1?c.slice(1):c)(md.split(/^(?=## )/m)).filter(c=>!/^## (contents|features|versions|what|need)/i.test(c)).forEach((c,n)=>{
+
+// background: one small shader. slow soft colour, frosted unevenness, live grain
+(()=>{const cv=$('#bg'),gl=cv.getContext('webgl',{antialias:false,powerPreference:'low-power'});if(!gl){cv.remove();return}
+const prog=gl.createProgram();[[35633,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[35632,`precision highp float;uniform vec2 r;uniform float t,s;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float blob(vec2 p,vec2 c,float k){vec2 d=p-c;return exp(-dot(d,d)*k);}
+void main(){vec2 u=gl_FragCoord.xy/r,a=vec2(r.x/r.y,1.),p=u*a;p+=(vec2(n(p*3.),n(p*3.+7.))-.5)*.14;
+vec3 col=vec3(.082,.098,.106);
+col=mix(col,vec3(.19,.34,.39),.6*blob(p,vec2(.18+.04*sin(t*.07),.82+.03*cos(t*.05))*a,3.));
+col=mix(col,vec3(.17,.29,.34),.5*blob(p,vec2(.85+.03*cos(t*.06),.25+.04*sin(t*.045))*a,3.5));
+col=mix(col,vec3(.30,.42,.45),.18*blob(p,vec2(.6+.05*sin(t*.04),.55)*a,7.));
+col+=(n(gl_FragCoord.xy/3.)-.5)*.022+(h(gl_FragCoord.xy+s*61.7)-.5)*.055;
+gl_FragColor=vec4(col,1.);}`]].forEach(([type,src])=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)});
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){cv.remove();return}gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const [R,T,S]=['r','t','s'].map(n=>gl.getUniformLocation(prog,n));let frame=0;
+const draw=ms=>{if(cv.width!==cv.clientWidth||cv.height!==cv.clientHeight){cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height)}
+gl.uniform2f(R,cv.width,cv.height);gl.uniform1f(T,ms/1000);gl.uniform1f(S,frame++%16);gl.drawArrays(gl.TRIANGLES,0,3)};
+draw(0);addEventListener('resize',()=>draw(performance.now()));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden)draw(performance.now())},80)})();
+
+// bending glass on the top bar (Chrome and Edge, others keep the frosted blur)
+if(navigator.userAgentData){const bar=$('header .wrap'),map=$('#map');new ResizeObserver(()=>{const w=bar.offsetWidth,h=bar.offsetHeight,e=24;
+const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><linearGradient id="x"><stop stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#00f"/><stop offset="1" stop-color="#000"/></linearGradient><rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="${e}" y="${e/2}" width="${w-e*2}" height="${h-e}" rx="10" fill="#800080" style="filter:blur(8px)"/></svg>`;
+map.setAttribute('href','data:image/svg+xml,'+encodeURIComponent(s));map.setAttribute('width',w);map.setAttribute('height',h);document.documentElement.classList.add('lens')}).observe(bar)}
+
+// project tiles
+function tiles(main){const all=repos.some(r=>PARTS.adapter.test(r))?repos:[...repos,'adapter'];
+[$('#list'),$('#choose')].forEach(list=>all.forEach(r=>{const soon=r==='adapter',b=document.createElement(soon?'button':'a');b.className='pt';
+if(soon){b.type='button';b.dataset.part=r}else b.href=r===main?'#guides':'#g/'+r;
+b.innerHTML=`<img class="art" alt=""><b>${soon?'7G button to 5G click wheel adapter':r.replace(/_/g,' ')}</b><span>${soon?'Use metal buttons on a 5th gen.':''}</span>`;list.append(b);
+const i=b.querySelector('img');i.onerror=()=>none(i,'Linework coming soon');i.src=r===main?$('.loop').src:soon?'data:,':raw(r)+'images/linework.png';
+if(!soon)readme(r).then(md=>{const p=[...render(md,r).querySelectorAll('p')].find(p=>p.textContent.trim().length>40);if(p)b.querySelector('span').textContent=p.textContent.split('. ')[0].replace(/\.?$/,'.')}).catch(()=>{})}))}
+
+// guide for whichever project was picked
+var shown;
+async function guide(r){if(r===shown||!repos.includes(r))return;shown=r;const main=r===repos[0],box=$('#chapters');
+box.textContent='Loading the guide...';$('.side').textContent='';$('.chap').textContent='';chs=[];side=[];
+$('[data-v=guides] h2').textContent=main?'Build guide':r.replace(/_/g,' ');$('[data-v=guides] blockquote').hidden=!main;
+let md;try{md=await readme(r)}catch(e){shown=null;box.innerHTML=`<a href="${gh(r)}">Read the guide on GitHub</a>`;return}
+if(shown!==r)return;box.textContent='';
+const parts=md.split(/^(?=## )/m);
+parts.slice(parts.length>1?1:0).filter(c=>!/^## (contents|features|versions|what|need)/i.test(c)).forEach((c,n)=>{
 const el=render(c,r),h=el.querySelector('h2'),title=h?h.textContent:'Guide',id='g-'+slug(title),sec=document.createElement('section');
 sec.className='ch';sec.id=id;if(h)h.textContent=`${n+1}. ${title}`;sec.append(...el.childNodes);
-if(/parts and tools/i.test(title))sec.insertAdjacentHTML('beforeend','<p>Goes with: <button type="button" class="pl" data-part="bracket">flash card bracket</button>, <button type="button" class="pl" data-part="buttons">centre button and click wheel</button>, <button type="button" class="pl" data-part="adapter">7G button adapter</button></p>');
+if(main&&/parts and tools/i.test(title))sec.insertAdjacentHTML('beforeend','<p>Goes with: <button type="button" class="pl" data-part="bracket">flash card bracket</button>, <button type="button" class="pl" data-part="buttons">centre button and click wheel</button>, <button type="button" class="pl" data-part="adapter">7G button adapter</button></p>');
+if(!main&&n===0)sec.insertAdjacentHTML('afterbegin',`<p><a href="${gh(r)}/archive/HEAD.zip">Download files (ZIP)</a></p>`);
 box.append(sec);const link=`<a href="#${id}"><i>${String(n+1).padStart(2,'0')}</i>${title}</a>`;
 $('.side').insertAdjacentHTML('beforeend',link);$('.chap').insertAdjacentHTML('beforeend',link)});
-chs=$$('.ch');side=$$('.side a');if(location.hash.startsWith('#g-'))go();spy();
-}catch(e){$('#chapters').innerHTML=`<a href="${gh(r)}">Read the guide on GitHub</a>`}
-}
+chs=$$('.ch');side=$$('.side a');if(location.hash.startsWith('#g-'))go();spy()}
+
+async function load(){
+repos=(await fetch('projects.txt',{cache:'no-cache'}).then(x=>x.text())).split('\n').map(x=>x.trim()).filter(Boolean);
+const main=repos[0];tiles(main);
+document.querySelectorAll('[data-file]').forEach(async li=>{const p=li.dataset.file;if((await fetch(raw(main)+p,{method:'HEAD'}).catch(()=>0)).ok){li.querySelector('span').innerHTML=`<a href="${gh(main)}/raw/HEAD/${p}">${li.querySelector('span').textContent}</a>`;li.querySelector('em').remove()}});
+if(PRINTABLES)$('.cx-bar').insertAdjacentHTML('beforeend',`<a href="${PRINTABLES}"><i>Printables</i>ferrit tech</a>`);
+go()}
 load();
-if(navigator.userAgentData){const bar=$('header'),map=$('#map');new ResizeObserver(()=>{const w=bar.offsetWidth-24,h=bar.offsetHeight-10,e=20;
-const s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><linearGradient id="x"><stop stop-color="#f00"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#00f"/><stop offset="1" stop-color="#000"/></linearGradient><rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="${e}" y="${e/2}" width="${w-e*2}" height="${h-e}" rx="${(h-e)/2}" fill="#800080" style="filter:blur(8px)"/></svg>`;
-map.setAttribute('href','data:image/svg+xml,'+encodeURIComponent(s));map.setAttribute('width',w);map.setAttribute('height',h);document.documentElement.classList.add('lens')}).observe(bar)}
