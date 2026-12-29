@@ -63,6 +63,35 @@ const close=()=>{if(depth)history.go(-depth)};back.onclick=()=>history.back();sc
 addEventListener('scroll',()=>{if(inGuide())gy=scrollY},{passive:true});
 addEventListener('hashchange',()=>{if(location.hash==='#guides'&&gy)scrollTo({top:gy,behavior:'instant'})});})();
 ;
+// background: blue-grey flow, drawn small so it stays light in every browser
+(()=>{const cv=$('#bg'),gl=cv.getContext('webgl',{antialias:false,powerPreference:'low-power'});if(!gl)return;
+const p=gl.createProgram();[[35633,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[35632,`precision mediump float;uniform vec2 r;uniform float t;
+void main(){vec2 p=gl_FragCoord.xy/r.y*2.;
+for(float i=1.;i<4.;i++)p+=.55/i*vec2(sin(p.y*i*1.3+t*.45+i),cos(p.x*i*1.1-t*.38+i*2.));
+float a=.5+.5*sin(p.x*1.2+t*.2),b=.5+.5*sin(p.y*1.5-t*.27);
+vec3 c=mix(vec3(.025,.035,.047),vec3(.11,.19,.26),smoothstep(.25,.95,a));
+c=mix(c,vec3(.24,.43,.50),.75*pow(b,3.)*a);
+c+=vec3(.20,.27,.34)*pow(.5+.5*sin((p.x+p.y)*1.4),7.)*.55;
+gl_FragColor=vec4(c,1.);}`]].forEach(([k,s])=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)});
+gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const R=gl.getUniformLocation(p,'r'),T=gl.getUniformLocation(p,'t');let last=0;
+const draw=ms=>{const w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(R,w,h);gl.uniform1f(T,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)};
+draw(0);addEventListener('resize',()=>draw(last));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const loop=ms=>{if(ms-last>32){last=ms;draw(ms)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}})();
+
+// pager: one wheel or key press moves one page on the home view
+(()=>{const pages=$$('.page'),watch=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{rootMargin:'-30% 0px -30% 0px'});pages.forEach(x=>watch.observe(x));
+const desk=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)');let until=0;
+function step(d,e){if(!desk.matches||!$('[data-v=home]').classList.contains('on')||$('#sheet').classList.contains('open'))return;
+const now=performance.now();if(now<until){e.preventDefault();until=Math.max(until,now+180);return}
+const h=head.offsetHeight;let i=0;pages.forEach((x,k)=>{if(x.getBoundingClientRect().top<=h+8)i=k});
+const c=pages[i],r=c.getBoundingClientRect();
+if(d>0&&r.bottom>innerHeight+8||d<0&&r.top<h-8)return; // taller than the screen: scroll it first
+const n=pages[i+d];if(!n)return;e.preventDefault();until=now+950;c.classList.remove('in');
+setTimeout(()=>{scrollTo({top:n.getBoundingClientRect().top+scrollY-h,behavior:'smooth'});setTimeout(()=>n.classList.add('in'),250)},220)}
+addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX))step(Math.sign(e.deltaY),e)},{passive:false});
+addEventListener('keydown',e=>{if(e.target.closest('button,a,input'))return;const d={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(d)step(d,e)})})();
+
 // project tiles
 function tiles(main){const all=repos.some(r=>PARTS.adapter.test(r))?repos:[...repos,'adapter'];
 [$('#list'),$('#choose')].forEach(list=>all.forEach(r=>{const soon=r==='adapter',b=document.createElement(soon?'button':'a');b.className='pt';
