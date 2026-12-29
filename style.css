@@ -200,3 +200,25 @@ a.pt,button.pt{min-height:470px;padding:20px}.pt .art{min-height:250px}.pt b{fon
 .sp{border-top:3px solid #477d8c}.sp .wise{margin:4px 0 20px}.sp>div{border-top:1px solid #ffffff17;padding-top:16px}.sp>div p{font-size:.85rem}.sp>div p:last-child{margin:0;color:var(--ink)}
 @media(max-width:1100px){.duo{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.o1,.p1,.p2,.o2{grid-column:1/-1;margin-top:40px;min-height:0}a.pt,button.pt{min-height:400px}.pt .art{min-height:200px}.duo{margin-top:40px}.ct{grid-template-columns:minmax(0,1fr);padding:22px}.sp{padding:22px}}
+
+/* asymmetric 12 column layout: small side margins, offsets never more than half */
+.deck,.duo,.choose{max-width:1760px;width:calc(100% - clamp(20px,3.4vw,64px));margin-inline:auto}
+.deck{padding-inline:0;column-gap:clamp(14px,1.6vw,26px)}
+.deck>.hero{grid-column:1/span 10;max-width:none;justify-self:stretch}
+.deck>.lab,.deck>#list{grid-column:3/-1}
+.deck>.o1{grid-column:1/span 5}.deck>.p1{grid-column:7/span 5;min-height:480px}
+.deck>.show{grid-column:2/-1}
+.deck>.p2{grid-column:2/span 4;min-height:500px}.deck>.o2{grid-column:7/span 4}
+.deck>.o1,.deck>.p1,.deck>.p2,.deck>.o2,.deck>.show{margin-top:96px}
+.duo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px clamp(14px,1.6vw,26px);margin-top:110px;margin-bottom:40px}
+.duo>.ct{grid-column:1/span 9}.duo>.sp{grid-column:4/-1}
+.duo>.ct,.duo>.sp{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;padding:36px;border-top-width:1px}
+.ct h2,.sp h2{font-size:1.5rem}.ct p,.sp p,.sp>div p{font-size:.95rem;max-width:68ch;margin:0 0 12px;color:var(--mute)}
+.sp>div{border:0;padding:0}.sp>div p:last-child{color:var(--ink)}.sp>.opts{justify-content:center}.sp .wise{margin:0;text-align:center;background:#477d8c;color:#fff;padding:16px}
+/* light glass on every tile: see-through fill, lit top edge, no blur so it stays fast */
+.deck>.hero,.duo>.ct,.duo>.sp,a.pt,button.pt,.deck>.show,.card,.ch{background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 42%,rgba(255,255,255,.05)),rgba(14,20,23,.46);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 44px -22px rgba(0,0,0,.85)}
+a.pt:hover,button.pt:hover,.deck>.hero:hover,.duo>section:hover{border-color:#86bccb}
+@media(max-width:1100px){.deck>.hero,.deck>.lab,.deck>#list,.deck>.show,.duo>.ct,.duo>.sp{grid-column:1/-1}}
+@media(max-width:860px){.deck>.o1,.deck>.p1,.deck>.p2,.deck>.o2,.deck>.show{grid-column:1/-1;margin-top:40px;min-height:0}.duo{margin-top:48px}.duo>.ct,.duo>.sp{grid-template-columns:minmax(0,1fr);padding:22px;gap:20px}}
+.projects .pt,.choose .pt{background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 42%,rgba(255,255,255,.05)),rgba(14,20,23,.46);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 44px -22px rgba(0,0,0,.85)}
+.projects .pt:hover,.choose .pt:hover{border-color:#86bccb}
