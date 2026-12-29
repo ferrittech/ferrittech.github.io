@@ -1,5 +1,6 @@
 const USER='ferrittech';
 const PRINTABLES=''; // paste your Printables profile link here
+const WISE=''; // paste your Wise payment link here
 const raw=r=>`https://raw.githubusercontent.com/${USER}/${r}/HEAD/`,gh=r=>`https://github.com/${USER}/${r}`;
 const readme=r=>fetch(raw(r)+'README.md').then(x=>{if(!x.ok)throw 0;return x.text()});
 const none=(img,t)=>{const d=document.createElement('div');d.className='none '+img.className;d.textContent=t;img.replaceWith(d)};
@@ -66,24 +67,21 @@ const close=()=>{if(depth)history.go(-depth)};back.onclick=()=>history.back();sc
 addEventListener('scroll',()=>{if(inGuide())gy=scrollY},{passive:true});
 addEventListener('hashchange',()=>{if(location.hash==='#guides'&&gy)scrollTo({top:gy,behavior:'instant'})});})();
 ;
-(()=>{if(!matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)return;let last;
-const reset=()=>{if(last){last.style.transform='';last.style.borderColor=''}last=null};
-addEventListener('pointermove',e=>{const t=e.target.closest?.('.pt,.pic,.lead');if(t!==last)reset();if(!t)return;last=t;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=t.matches('.pt')?7:3;
-t.style.transform=`perspective(1000px) rotateX(${-y*m}deg) rotateY(${x*m}deg) translateY(-5px)`;t.style.borderColor='#86bccb80'},{passive:true});
-document.documentElement.addEventListener('mouseleave',reset)})();
-
 // background: one small shader. slow soft colour, frosted unevenness, live grain
 (()=>{const cv=$('#bg'),gl=cv.getContext('webgl',{antialias:false,powerPreference:'low-power'});if(!gl){cv.remove();return}
 const prog=gl.createProgram();[[35633,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[35632,`precision highp float;uniform vec2 r;uniform float t,s;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float blob(vec2 p,vec2 c,float k){vec2 d=p-c;return exp(-dot(d,d)*k);}
-void main(){vec2 u=gl_FragCoord.xy/r,a=vec2(r.x/r.y,1.),p=u*a;p+=(vec2(n(p*3.),n(p*3.+7.))-.5)*.14;
-vec3 col=vec3(.082,.098,.106);
-col=mix(col,vec3(.19,.34,.39),.6*blob(p,vec2(.18+.04*sin(t*.07),.82+.03*cos(t*.05))*a,3.));
-col=mix(col,vec3(.17,.29,.34),.5*blob(p,vec2(.85+.03*cos(t*.06),.25+.04*sin(t*.045))*a,3.5));
-col=mix(col,vec3(.30,.42,.45),.18*blob(p,vec2(.6+.05*sin(t*.04),.55)*a,7.));
-col+=(n(gl_FragCoord.xy/3.)-.5)*.022+(h(gl_FragCoord.xy+s*61.7)-.5)*.055;
+void main(){vec2 u=gl_FragCoord.xy/r,a=vec2(r.x/r.y,1.),p=u*a;
+float f=fract(gl_FragCoord.x/84.)-.5;p.x+=f*.11;
+vec3 col=vec3(.071,.078,.084);
+col=mix(col,vec3(.17,.29,.34),.75*blob(p,vec2(.2+.07*sin(t*.09),.85+.05*cos(t*.07))*a,2.6));
+col=mix(col,vec3(.13,.21,.27),.8*blob(p,vec2(.88+.06*cos(t*.08),.2+.07*sin(t*.06))*a,3.));
+col=mix(col,vec3(.29,.38,.40),.22*blob(p,vec2(.55+.12*sin(t*.05),.45+.08*cos(t*.04))*a,9.));
+float lum=dot(col,vec3(.33));
+col+=lum*.07*exp(-pow((f+.28)*9.,2.))-lum*.09*smoothstep(.32,.5,abs(f));
+col+=(h(gl_FragCoord.xy+s*61.7)-.5)*.018;
 gl_FragColor=vec4(col,1.);}`]].forEach(([type,src])=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)});
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){cv.remove();return}gl.useProgram(prog);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -126,6 +124,7 @@ chs=$$('.ch');side=$$('.side a');if(location.hash.startsWith('#g-'))go();spy()}
 async function load(){
 repos=(await fetch('projects.txt',{cache:'no-cache'}).then(x=>x.text())).split('\n').map(x=>x.trim()).filter(Boolean);
 const main=repos[0];tiles(main);
+if(WISE)document.querySelector('.wise').outerHTML=`<a class="wise" href="${WISE}" target="_blank">Contribute through Wise</a>`;
 document.querySelectorAll('[data-file]').forEach(async li=>{const p=li.dataset.file;if((await fetch(raw(main)+p,{method:'HEAD'}).catch(()=>0)).ok){li.querySelector('span').innerHTML=`<a href="${gh(main)}/raw/HEAD/${p}">${li.querySelector('span').textContent}</a>`;li.querySelector('em').remove()}});
 if(PRINTABLES)$('.cx-bar').insertAdjacentHTML('beforeend',`<a href="${PRINTABLES}"><i>Printables</i>ferrit tech</a>`);
 go()}
