@@ -74,12 +74,11 @@ float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fra
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float blob(vec2 p,vec2 c,float k){vec2 d=p-c;return exp(-dot(d,d)*k);}
 void main(){vec2 q=gl_FragCoord.xy,u=q/r,a=vec2(r.x/r.y,1.),p=u*a;
-vec3 col=vec3(.078,.092,.101);
-col=mix(col,vec3(.19,.34,.39),.72*blob(p,vec2(.16+.05*sin(t*.07),.84+.04*cos(t*.05))*a,2.4));
-col=mix(col,vec3(.16,.28,.34),.7*blob(p,vec2(.88+.04*cos(t*.06),.22+.05*sin(t*.045))*a,2.8));
-col=mix(col,vec3(.30,.42,.45),.2*blob(p,vec2(.58+.07*sin(t*.04),.52)*a,7.));
-float m=n(q/110.)*.5+n(q/34.)*.3+n(q/9.)*.2-.5;
-col+=m*.04+(h(q+s*61.7)-.5)*.038;
+vec3 col=vec3(.072,.085,.094);
+col=mix(col,vec3(.19,.35,.40),.75*blob(p,vec2(.22+.2*sin(t*.13),.75+.18*cos(t*.10))*a,2.6));
+col=mix(col,vec3(.15,.27,.35),.75*blob(p,vec2(.78+.18*cos(t*.11),.28+.2*sin(t*.09))*a,2.8));
+col=mix(col,vec3(.28,.42,.44),.3*blob(p,vec2(.5+.3*sin(t*.08),.5+.25*cos(t*.12))*a,6.));
+col+=(n(q/3.)-.5)*.05;
 gl_FragColor=vec4(col,1.);}`]].forEach(([type,src])=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh)});
 gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){cv.remove();return}gl.useProgram(prog);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -87,7 +86,7 @@ const [R,T,S]=['r','t','s'].map(n=>gl.getUniformLocation(prog,n));let frame=0;
 const draw=ms=>{if(cv.width!==cv.clientWidth||cv.height!==cv.clientHeight){cv.width=cv.clientWidth;cv.height=cv.clientHeight;gl.viewport(0,0,cv.width,cv.height)}
 gl.uniform2f(R,cv.width,cv.height);gl.uniform1f(T,ms/1000);gl.uniform1f(S,frame++%16);gl.drawArrays(gl.TRIANGLES,0,3)};
 draw(0);addEventListener('resize',()=>draw(performance.now()));
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden)draw(performance.now())},80)})();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden)draw(performance.now())},66)})();
 
 // bending glass on the top bar (Chrome and Edge, others keep the frosted blur)
 if(navigator.userAgentData){const bar=$('header .wrap'),map=$('#map');new ResizeObserver(()=>{const w=bar.offsetWidth,h=bar.offsetHeight,e=24;
