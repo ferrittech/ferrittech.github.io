@@ -63,11 +63,16 @@ def run(args: list[str], cwd: Path | None = None, timeout: int = 240) -> str:
 
 
 def api_get(url: str) -> tuple[object, str | None]:
-    request = urllib.request.Request(url, headers={
+    headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "FerritTech-Static-Site-Builder",
-    })
+    }
+    # GitHub Actions supplies this token; without it the shared runners hit the rate limit
+    token = __import__("os").environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.loads(response.read().decode("utf-8")), response.headers.get("Link")
