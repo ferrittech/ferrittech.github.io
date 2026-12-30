@@ -1,7 +1,8 @@
 const USER='ferrittech';
 const PRINTABLES=''; // paste your Printables profile link here
 const WISE=''; // paste your Wise payment link here
-const raw=r=>`https://raw.githubusercontent.com/${USER}/${r}/HEAD/`,gh=r=>`https://github.com/${USER}/${r}`;
+const projectMeta={};
+const raw=r=>`https://raw.githubusercontent.com/${USER}/${r}/${projectMeta[r]?.branch||'HEAD'}/`,gh=r=>`https://github.com/${USER}/${r}`;
 const readme=r=>fetch(raw(r)+'README.md').then(x=>{if(!x.ok)throw 0;return x.text()});
 const none=(img,t)=>{const d=document.createElement('div');d.className='none '+img.className;d.textContent=t;img.replaceWith(d)};
 const slug=t=>t.toLowerCase().trim().replace(/[^\w\- ]/g,'').replace(/ /g,'-');
@@ -118,10 +119,20 @@ $('.side').insertAdjacentHTML('beforeend',link);$('.chap').insertAdjacentHTML('b
 chs=$$('.ch');side=$$('.side a');if(location.hash.startsWith('#g-'))go();spy()}
 
 async function load(){
+try{
+const response=await fetch('projects.json',{cache:'no-cache'});
+if(!response.ok)throw new Error('projects.json unavailable');
+const projects=await response.json();
+projects.forEach(p=>projectMeta[p.repo]=p);
+repos=projects.map(p=>p.repo);
+}catch(error){
+// Compatibility fallback for a local preview or an older deployment.
 repos=(await fetch('projects.txt',{cache:'no-cache'}).then(x=>x.text())).split('\n').map(x=>x.trim()).filter(Boolean);
-const main=repos[0];tiles(main);
+if(repos.length)tiles(repos[0]);
+}
+const main=repos[0];
 if(WISE)document.querySelector('.wise').outerHTML=`<a class="wise" href="${WISE}" target="_blank">Contribute through Wise</a>`;
-document.querySelectorAll('[data-file]').forEach(async li=>{const p=li.dataset.file;if((await fetch(raw(main)+p,{method:'HEAD'}).catch(()=>0)).ok){li.querySelector('span').innerHTML=`<a href="${gh(main)}/raw/HEAD/${p}">${li.querySelector('span').textContent}</a>`;li.querySelector('em').remove()}});
+if(main)document.querySelectorAll('[data-file]').forEach(async li=>{const p=li.dataset.file;if((await fetch(raw(main)+p,{method:'HEAD'}).catch(()=>0)).ok){li.querySelector('span').innerHTML=`<a href="${gh(main)}/blob/${projectMeta[main]?.branch||'HEAD'}/${p}">${li.querySelector('span').textContent}</a>`;li.querySelector('em').remove()}});
 if(PRINTABLES)$('.cx-bar').insertAdjacentHTML('beforeend',`<a href="${PRINTABLES}"><i>Printables</i>ferrit tech</a>`);
 go()}
 load();
