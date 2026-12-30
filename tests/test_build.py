@@ -79,7 +79,13 @@ class EndToEndBuildTest(unittest.TestCase):
             homepage = (output / "index.html").read_text(encoding="utf-8")
             self.assertIn('href="/projects/new-project/"', homepage)
             sitemap = ET.parse(output / "sitemap.xml")
-            self.assertEqual(len(sitemap.getroot()), 3)
+            self.assertEqual(len(sitemap.getroot()), 6)
+            listing = (output / "projects" / "index.html").read_text(encoding="utf-8")
+            for slug in ("ipod-5g-7g-shell", "new-project"):
+                url = f"https://ferrittech.github.io/projects/{slug}/"
+                self.assertIn(f'href="/projects/{slug}/"', listing)
+                self.assertIn(url, (output / "sitemap.xml").read_text())
+                self.assertIn(f'rel="canonical" href="{url}"', (output / "projects" / slug / "index.html").read_text())
             self.assertTrue((output / ".nojekyll").exists())
             self.assertEqual((output / "google8ec69d9590e3e424.html").read_bytes(),
                              b"google-site-verification: google8ec69d9590e3e424.html")
