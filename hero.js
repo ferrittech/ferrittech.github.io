@@ -20,11 +20,11 @@ let n=0;for(let t=0;t<CI.length;t+=3){const a=CI[t],b=CI[t+1],d=CI[t+2],p=s[a]>0
 for(const[u,v]of[[a,b],[b,d],[d,a]])if((s[u]>0)!=(s[v]>0)){const k=s[u]/(s[u]-s[v]);for(let m=0;m<3;m++)sil[n++]=V[u*3+m]+(V[v*3+m]-V[u*3+m])*k}}
 sg.setDrawRange(0,n/3);sg.attributes.position.needsUpdate=true};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=THREE.Quaternion,V3=THREE.Vector3;
-// turntable: fixed lean, then clamped tilt, then free spin; home pose matches the Fusion screenshot
+// turntable: fixed lean, then clamped tilt, then free spin; home pose matches the Fusion screenshot (mirrored in step_to_model.py's fallback)
 const rad=Math.PI/180,LEAN=-27.32*rad,P0=-23.17*rad,Y0=-28.22*rad,LO=-65*rad,HI=40*rad,SOFT=30*rad;
 const B=new Q().setFromAxisAngle(new V3(1,0,0),Math.PI/2),eu=new THREE.Euler(0,0,0,'ZXY');
 let yaw=Y0,pit=P0,vy=0,vp=0,drag=null,prev=0,phase=0,env=0,seen=true,dirty=true;
-M.position.set(0.059,0.080,0);
+M.position.set(0.056,0.118,0);
 const halt=()=>{vy=vp=env=phase=0};
 // sensitivity fades out inside the last 30 degrees before either limit
 const tilt=(p,d)=>{const lim=d>0?HI:LO,room=Math.abs(lim-p);return room>SOFT?p+d:lim-(lim-p)*Math.exp(-Math.abs(d)/SOFT)};
@@ -36,27 +36,29 @@ c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15]
 new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();frame();dirty=true;}).observe(fig);
 new IntersectionObserver(en=>seen=en[0].isIntersecting).observe(c);
 // critically damped spring home (shortest way round), then a sway that fades in
-const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+.11*env*Math.sin(phase)),Math.cos(yaw-Y0+.11*env*Math.sin(phase))),ep=pit-P0;
+const SWAY=.16;
+const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+SWAY*env*Math.sin(phase)),Math.cos(yaw-Y0+SWAY*env*Math.sin(phase))),ep=pit-P0;
 if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
 // entrance: rotation about the model's fixed centre; the front bottom corner starts raised and swings down
-const UP=new V3(0,1,0),qa=new Q(),DUR=1.25;let et=still?DUR:0,shown=false;
+const X=new V3(1,0,0),qa=new Q(),DUR=1.4,LIFT=.52;let et=still?DUR:0,shown=false;
 const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 // extreme points of the mesh: enough to know the bounds of any rotation
 const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
 for(let j=0;j<V.length;j+=3){const d=V[j]*dx+V[j+1]*dy+V[j+2]*zz;if(d>best){best=d;at=j}}if(!seen.has(at)){seen.add(at);hull.push(new V3(V[at],V[at+1],V[at+2]))}}}
-const tmp=new V3(),corner=hull.map(v=>v.clone().applyQuaternion(qOf(Y0,P0,new Q()))).sort((a,b)=>(a.y-a.z)-(b.y-b.z))[0],axis=corner.clone().cross(UP).normalize();
+const tmp=new V3();
 const need=q=>{const tv=Math.tan(C.fov*Math.PI/360),th=tv*C.aspect;let d=0;for(const v of hull){tmp.copy(v).applyQuaternion(q);
 d=Math.max(d,(Math.abs(tmp.x+M.position.x))/th+tmp.z,(Math.abs(tmp.y+M.position.y))/tv+tmp.z)}return d*1.035};
-const tilted=k=>.6*k;
+// pure pitch about the screen's horizontal axis: the front bottom corner rises, with no roll or sideways sweep
+const lifted=(q,k)=>q.premultiply(qa.setFromAxisAngle(X,-LIFT*k));
 let base=9;
 // one distance for rest, idle sway and entrance, so none of them zooms
-function frame(){const q=new Q();base=0;for(const y of[-.12,0,.12])base=Math.max(base,need(qOf(Y0+y,P0,q)));
-for(let k=0;k<=1;k+=.2)base=Math.max(base,need(qOf(Y0,P0,q).premultiply(qa.setFromAxisAngle(axis,tilted(k)))))}
+function frame(){const q=new Q();base=0;for(const y of[-SWAY,0,SWAY])base=Math.max(base,need(qOf(Y0+y,P0,q)));
+for(let k=0;k<=1;k+=.2)base=Math.max(base,need(lifted(qOf(Y0,P0,q),k)))}
 const pose=()=>{qOf(yaw,pit,M.quaternion);
-if(et<DUR){const p=Math.min(et/1.05,1),A=.5,e=p<A?p*p/A:1-(1-p)*(1-p)/(1-A),settle=p<1?0:-.018*Math.sin(Math.PI*(et-1.05)/(DUR-1.05));
-M.quaternion.premultiply(qa.setFromAxisAngle(axis,tilted(1-e)+settle))}
+// released from rest: speeds up, then eases into place with no bounce
+if(et<DUR){const p=Math.min(et/DUR,1),e=p*p*p*(20-45*p+36*p*p-10*p*p*p);lifted(M.quaternion,1-e)}
 // back off only when a dragged angle would otherwise be cut off
 C.position.set(0,0,Math.max(base,need(M.quaternion)));c.style.pointerEvents=et<DUR?'none':''};
 window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;et=still?DUR:0;shown=false;dirty=true;
