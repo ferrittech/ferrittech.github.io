@@ -37,6 +37,24 @@ header .mark .em{height:40px;width:40px}
 header nav a{font-size:14px}
 @media(max-width:860px){header div.wrap,.lens header div.wrap{padding:4px 12px 0}header .wm{height:28px}header .mark .em{height:34px;width:34px}header div.wrap nav a{font-size:13px;min-height:42px}}
 @media(max-width:360px){header div.wrap nav a{font-size:12px}header div.wrap nav{gap:2px}.hr4 .act a{flex:1 1 100%}}
+/* introduction */
+#intro.page{padding:16px 0 24px;min-height:0}
+#projects.page{justify-content:flex-start;padding-top:10px}
+.intro{padding:clamp(22px,4vw,56px);border:1px solid #ffffff1f;border-radius:14px;background:linear-gradient(180deg,#ffffff0f,#ffffff03),#0c121680;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 0 #ffffff1a}
+.in-top{display:grid;gap:18px 48px}
+.intro h2{font:600 clamp(2.1rem,4vw,3.4rem)/1.04 Head,sans-serif;margin:0;max-width:17ch;text-wrap:balance}
+.intro p{margin:0 0 14px;line-height:1.65;color:#c2ccd1;max-width:56ch}
+.in-top p:first-child{font-size:18px;color:#F3F2EE}
+.in-grid{display:grid;gap:0 32px;margin-top:clamp(18px,3vw,40px)}
+.in-grid>div{border-top:1px solid #ffffff26;padding-top:16px}
+.intro h3{font:600 1.3rem/1.2 Head,sans-serif;margin:0 0 8px}
+.in-grid p{font-size:14px}
+.intro a{display:inline-block;color:#F3F2EE;text-underline-offset:4px}
+.intro{margin-inline:-4px}
+@media(min-width:861px){.intro{margin-inline:12px}}
+@media(min-width:600px){.in-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:861px){.in-top{grid-template-columns:5fr 6fr;align-items:start}}
+@media(min-width:1100px){.in-grid{grid-template-columns:repeat(4,1fr)}}
 /* entrance */
 .hr4>div,.hr4 dl,.hr4 figcaption,.hr4 canvas,.hr4 figure img{transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
 .hr4 canvas{transition:opacity .5s ease}
