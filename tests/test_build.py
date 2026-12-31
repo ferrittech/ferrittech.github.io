@@ -32,6 +32,30 @@ class BuildHelpersTest(unittest.TestCase):
             "https://github.com/ferrittech/demo/blob/main/files/model.stl",
         )
 
+    def test_mixed_markdown_and_html_readme(self):
+        repo = {"owner": "ferrittech", "name": "Demo", "branch": "main"}
+        source = (
+            '# Title\n\n<p align="center"><img src="images/a.jpg" alt="A" width="400"></p>\n\n'
+            '**bold** and [file](files/b.stl)\n\n<details>\n<summary>Steps</summary>\n\n- one\n\n</details>\n\n'
+            '<a href="javascript:alert(1)">bad</a><img src="x.png" onerror="alert(2)">\n\n<script>alert(3)</script>\n'
+        )
+        out = build_site.render_markdown(source, repo, "README.md")
+        for expected in ('<p align="center">', 'width="400"', "raw.githubusercontent.com/ferrittech/Demo/main/images/a.jpg",
+                         "<strong>bold</strong>", "files/b.stl", "<details>", "<summary>Steps</summary>", "<li>one</li>"):
+            self.assertIn(expected, out)
+        for forbidden in ("&lt;", "javascript:", "onerror", "<script", "alert(3)"):
+            self.assertNotIn(forbidden, out)
+
+    def test_readme_contents_links_match_heading_ids(self):
+        repo = {"owner": "ferrittech", "name": "Demo", "branch": "main"}
+        source = (
+            "[a](#whats-in-this-repo) [b](#airtag-integration-v52-only) [c](#parts) [d](#parts-1)\n\n"
+            "## What's in this repo\n\n## AirTag integration (V5.2 only)\n\n## Parts\n\n## Parts\n"
+        )
+        soup = build_site.BeautifulSoup(build_site.render_markdown(source, repo, "README.md"), "html.parser")
+        targets = [a["href"][1:] for a in soup.find_all("a")]
+        self.assertEqual(targets, [h["id"] for h in soup.find_all("h2")])
+
     def test_sitemap_is_valid_xml_and_has_project_urls(self):
         xml = build_site.build_sitemap([{"url": "/projects/demo/", "pushed_at": "2026-12-30T00:00:00Z"}])
         root = ET.fromstring(xml)

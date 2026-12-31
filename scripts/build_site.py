@@ -40,6 +40,7 @@ ALLOWED_TAGS = set(bleach.sanitizer.ALLOWED_TAGS) | {
 }
 ALLOWED_ATTRIBUTES = {
     "*": ["id"],
+    "p": ["align"],
     "a": ["href", "title", "target", "rel"],
     "img": ["src", "alt", "title", "width", "height", "loading"],
     "code": ["class"],
@@ -47,7 +48,7 @@ ALLOWED_ATTRIBUTES = {
     "th": ["align"],
     "td": ["align"],
 }
-MD = MarkdownIt("commonmark", {"html": False, "breaks": False, "linkify": False}).enable(
+MD = MarkdownIt("commonmark", {"html": True, "breaks": False, "linkify": False}).enable(
     ["table", "strikethrough"]
 )
 
@@ -172,7 +173,13 @@ def plain_text(markup: str) -> str:
 def render_markdown(markdown: str, repo: dict, readme_path: str) -> str:
     rendered = MD.render(markdown)
     soup = BeautifulSoup(rendered, "html.parser")
+    # README HTML is allowed; drop active content together with its text before sanitising.
+    for unsafe in soup.find_all(["script", "style", "iframe", "object", "template", "noscript"]):
+        unsafe.decompose()
     used_ids: set[str] = set()
+    # README contents links use GitHub anchor names; remember which page ID each one means.
+    github_ids: dict[str, str] = {}
+    github_counts: dict[str, int] = {}
     for heading in soup.find_all(re.compile(r"^h[1-6]$")):
         base = slugify(heading.get_text(" ", strip=True))
         candidate = base
@@ -182,11 +189,19 @@ def render_markdown(markdown: str, repo: dict, readme_path: str) -> str:
             number += 1
         used_ids.add(candidate)
         heading["id"] = candidate
+        name = re.sub(r"[^\w\- ]", "", heading.get_text().strip().lower()).replace(" ", "-")
+        seen = github_counts.get(name, 0)
+        github_counts[name] = seen + 1
+        github_ids[f"{name}-{seen}" if seen else name] = candidate
     for image in soup.find_all("img"):
         source = image.get("src", "")
         image["src"] = resolve_repo_url(source, repo, readme_path, image=True)
         image["loading"] = "lazy"
     for anchor in soup.find_all("a", href=True):
+        fragment = urllib.parse.unquote(anchor["href"][1:]) if anchor["href"].startswith("#") else None
+        if fragment in github_ids:
+            anchor["href"] = "#" + github_ids[fragment]
+            continue
         anchor["href"] = resolve_repo_url(anchor["href"], repo, readme_path, image=False)
         if anchor["href"].startswith("http"):
             anchor["target"] = "_blank"
