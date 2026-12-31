@@ -1,21 +1,12 @@
-# Handoff (31 Dec 2026, v22): project layout, awaiting approval
-
-## Changed since v21
-- One project component for homepage Projects and Project Guides (top nav).
-- Shell featured across the top; clickwheels and brackets side by side below.
-- Support panel right of the projects from 1024px; below them on narrower screens. Replaces the strip.
-- Header: top margin equals side margins (also removes the doubled inset on the homepage).
-- Only `index.html` and `hero.css` changed (cache `v=22`).
-
+# Handoff (31 Dec 2026, v21): homepage project menu, awaiting approval
+## Changed since v20
+- `hero.css`: project menu layout (featured shell full width, other two side by side), larger drawings, tile padding and type, hover and keyboard-focus effects, reduced-motion handling. Scoped to `#projects`.
+- `index.html`: small support tile under the project tiles, linking to Support; cache bump.
+- NE/Top discovery, project links, generator, workflow, hero, header and introduction are unchanged.
 ## Tested
-- Source folder in Chromium at 1440, 1024, 768, 390 and 320px, both views: no sideways overflow or page errors.
-
-## Not tested
-- Unit tests did not run: `bleach==6.2.0` could not be installed here (no network).
-- Generator build with real repositories: clickwheel/bracket drawings and descriptions were absent in previews.
-- Hover/focus visuals, Safari, Firefox, real phones.
-
+- Generator build from copies of the three public repositories (31 Dec), at 1440x900, 390x844 and 320x640: the V5.2, clickwheel and bracket NE drawings appear; no sideways overflow or page errors. All 9 unit tests pass.
 ## Notes
-- The source folder shows a fourth "adapter" placeholder tile (existing fallback).
-- Panel wording is new; please check it.
+- Preview descriptions were placeholders. The real build uses each repository's own description, so check line lengths on the first deploy.
+- Opening the source folder without running the generator still shows "Linework coming soon" for clickwheels and brackets: that fallback looks for `images/linework.png`.
+- Hover and focus states were not visually reviewed. No real phone, Safari or Firefox test.
 - Nothing committed, pushed or deployed.
