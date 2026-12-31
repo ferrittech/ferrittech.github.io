@@ -398,7 +398,7 @@ def project_page(project: dict) -> str:
                 for item in items
             )
             blocks.append(f'<section class="download-group"><h3>{html.escape(category)}</h3><ul>{links}</ul></section>')
-        downloads_html = '<section class="project-downloads" aria-labelledby="downloads-title"><div class="section-kicker">FILES &amp; RESOURCES</div><h2 id="downloads-title">Downloads</h2>' + "".join(blocks) + "</section>"
+        downloads_html = '<section id="downloads" class="project-downloads" aria-labelledby="downloads-title"><div class="section-kicker">FILES &amp; RESOURCES</div><h2 id="downloads-title">Downloads</h2>' + "".join(blocks) + "</section>"
     schema = {
         "@context": "https://schema.org", "@type": "CreativeWork",
         "name": project["title"], "description": project["description"],
@@ -424,13 +424,14 @@ def project_page(project: dict) -> str:
 <header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Project Guides</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></div></header>
 <main class="project-main">
 <div class="project-breadcrumb"><a href="/#projects">Projects</a><span>/</span><span>{title}</span></div>
-{version_selector(project)}<section class="project-hero{" has-versions" if version_selector(project) else ""}"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
-<div class="project-layout"><article class="project-markdown">{project['html']}</article><aside class="project-aside"><div class="aside-kicker">PROJECT SOURCE</div><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a><div class="aside-rule"></div><div class="aside-kicker">LAST UPDATED</div><p>{html.escape(project['pushed_at'][:10] or 'See repository')}</p></aside></div>
-{gallery_html}
+<section class="project-hero{" has-versions" if version_selector(project) else ""}"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="#guide">Read the guide</a>{'<a href="#downloads">Get the files</a>' if downloads_html else ""}<a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
+{version_selector(project)}
+<div class="project-layout" id="guide"><article class="project-markdown">{project['html']}</article><aside class="project-aside"><div class="aside-kicker">PROJECT SOURCE</div><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a><div class="aside-rule"></div><div class="aside-kicker">LAST UPDATED</div><p>{html.escape(project['pushed_at'][:10] or 'See repository')}</p></aside></div>
 {downloads_html}
+{gallery_html}
 <div class="project-end"><a href="/#projects">← Back to all projects</a><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></div>
 </main>
-<footer><div class="wrap"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p><nav><a href="/#pick">Project guides</a><a href="/#files">Files</a><a href="/#contact">Contact</a><a href="https://github.com/ferrittech" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></footer>
+<footer><div class="wrap"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p><nav><a href="/#pick">Project guides</a><a href="/projects/ipod-5g-7g-shell/#downloads">Files</a><a href="/#contact">Contact</a><a href="https://github.com/ferrittech" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></footer>
 </body></html>'''
 
 
@@ -446,7 +447,7 @@ def card_html(project: dict, href: str) -> str:
 
 def inject_project_cards(index_html: str, projects: list[dict]) -> str:
     project_cards = "".join(card_html(p, p["url"]) for p in projects)
-    guide_cards = "".join(card_html(p, "#g/" + urllib.parse.quote(p["repo"])) for p in projects)
+    guide_cards = project_cards  # both menus open the same project page
     index_html, n1 = re.subn(r'(<div class="projects" id="list">).*?(</div>)',
                              lambda m: m.group(1) + project_cards + m.group(2), index_html, count=1, flags=re.S)
     index_html, n2 = re.subn(r'(<div class="choose" id="choose">).*?(</div>)',

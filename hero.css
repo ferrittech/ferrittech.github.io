@@ -26,6 +26,11 @@
 .hr4 dt{font-size:1.1rem}
 .page.first{padding-bottom:0;gap:0;justify-content:flex-start}
 @media(max-width:860px){.hr4{grid-template-columns:minmax(0,1fr)}.hr4 figure{height:64svh;min-height:380px}.hr4 dl div{padding:9px 0}}
+/* the next section peeks in under the hero */
+.page.first{min-height:0!important;padding-bottom:0}
+.page.first+.page{justify-content:flex-start;padding-top:10px;margin-top:0}
+@media(min-width:861px){.hr4{min-height:calc(100svh - var(--h,84px) - 120px)}.hr4 figure{min-height:clamp(380px,calc(100svh - var(--h,84px) - 115px),900px)}
+.hr4 dl{margin-top:1.6vh}.hr4 dl div,.hr4 dl div+div{padding:min(7px,.8vh) 0}}
 /* entrance */
 .hr4>div,.hr4 dl,.hr4 figcaption,.hr4 canvas,.hr4 figure img{transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
 .hr4 canvas{transition:opacity .5s ease}

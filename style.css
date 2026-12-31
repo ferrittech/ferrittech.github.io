@@ -363,3 +363,20 @@ body:not(.home) .sup{display:none}
 .proj .projects{grid-auto-rows:minmax(420px,auto)!important}
 .proj .projects .pt .art{min-height:250px}
 @media(min-width:861px) and (max-width:1150px){.hr4 .act{gap:6px}.hr4 .act a{font-size:12.5px;padding:10px 9px}}
+
+/* project menu: featured shell, then large drawing cards */
+#list,#list.projects,.proj .projects,#choose{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;height:auto!important;max-height:none!important;gap:16px}
+#list>.pt,#choose>.pt{grid-column:auto!important;grid-row:auto!important;display:flex;flex-direction:column;min-height:0;height:auto}
+#list>.pt .art,#choose>.pt .art,.proj .projects .pt .art{flex:none;width:100%;height:clamp(260px,30vw,400px);min-height:0;aspect-ratio:auto;object-fit:contain;padding:18px;box-sizing:border-box}
+#list>.pt[href*="ipod-5g-7g-shell"],#choose>.pt[href*="ipod-5g-7g-shell"]{grid-column:1/-1!important;order:-1}
+@media(min-width:761px){#list>.pt[href*="ipod-5g-7g-shell"],#choose>.pt[href*="ipod-5g-7g-shell"]{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:1fr auto auto 1fr;column-gap:24px;align-items:center}
+#list>.pt[href*="ipod-5g-7g-shell"] .art,#choose>.pt[href*="ipod-5g-7g-shell"] .art{grid-row:1/-1}
+.pt[href*="ipod-5g-7g-shell"]>:not(.art){grid-column:2}.pt[href*="ipod-5g-7g-shell"] b{grid-row:2;font-size:1.7rem}.pt[href*="ipod-5g-7g-shell"] span{grid-row:3}}
+@media(max-width:760px){#list,#list.projects,.proj .projects,#choose{grid-template-columns:minmax(0,1fr)!important}}
+/* project page: clear order of drawing, versions, guide, downloads */
+.project-page .project-art{width:100%;height:clamp(260px,34vw,440px)}
+.project-page #guide,.project-page #downloads{scroll-margin-top:110px}
+.project-page .project-layout{margin-top:28px}
+.project-actions{flex-wrap:wrap}
+.project-page .project-hero.has-versions{padding-block:24px;min-height:0;margin-bottom:20px}
+.project-page .has-versions h1{font-size:clamp(2rem,3.4vw,3rem)}

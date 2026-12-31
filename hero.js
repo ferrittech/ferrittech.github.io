@@ -33,22 +33,44 @@ c.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY];halt();c.setPointerCapture(ev.
 c.onpointermove=ev=>{if(!drag)return;turn((ev.clientX-drag[0])*.008,(ev.clientY-drag[1])*.008);drag=[ev.clientX,ev.clientY]};
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
 c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(k){ev.preventDefault();ev.stopPropagation();turn(...k)}};
-new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.position.set(0,0,8.4*Math.max(1,.85/C.aspect));C.updateProjectionMatrix();dirty=true;}).observe(fig);
+new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();frame();dirty=true;}).observe(fig);
 new IntersectionObserver(en=>seen=en[0].isIntersecting).observe(c);
 // critically damped spring home (shortest way round), then a sway that fades in
 const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+.11*env*Math.sin(phase)),Math.cos(yaw-Y0+.11*env*Math.sin(phase))),ep=pit-P0;
 if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
-// entrance: a straight vertical drop into the resting pose, in front of the page
-const FALL=.95,DUR=FALL+.25;let et=still?DUR:0,shown=false,lift=0;
-const pose=()=>{M.quaternion.setFromEuler(eu.set(pit,yaw,LEAN)).multiply(B);
-if(et>=DUR){c.style.transform=c.style.zIndex=c.style.pointerEvents='';return}
-if(!lift){c.style.transform='';lift=Math.max(innerHeight*.75,c.getBoundingClientRect().bottom)}
-const p=Math.min(et/FALL,1),A=.6,k=p<A?p*p/A:1-(1-p)*(1-p)/(1-A),dip=p<1?0:7*Math.sin(Math.PI*(et-FALL)/(DUR-FALL));
-c.style.zIndex=20;c.style.pointerEvents='none';c.style.transform=`translateY(${-lift*(1-k)+dip}px)`};
+// entrance: rotation about the model's fixed centre; the front bottom corner starts raised and swings down
+const UP=new V3(0,1,0),qa=new Q(),DUR=1.25;let et=still?DUR:0,shown=false;
+const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
+// extreme points of the mesh: enough to know the bounds of any rotation
+const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
+for(let j=0;j<V.length;j+=3){const d=V[j]*dx+V[j+1]*dy+V[j+2]*zz;if(d>best){best=d;at=j}}if(!seen.has(at)){seen.add(at);hull.push(new V3(V[at],V[at+1],V[at+2]))}}}
+const tmp=new V3(),corner=hull.map(v=>v.clone().applyQuaternion(qOf(Y0,P0,new Q()))).sort((a,b)=>(a.y-a.z)-(b.y-b.z))[0],axis=corner.clone().cross(UP).normalize();
+const need=q=>{const tv=Math.tan(C.fov*Math.PI/360),th=tv*C.aspect;let d=0;for(const v of hull){tmp.copy(v).applyQuaternion(q);
+d=Math.max(d,(Math.abs(tmp.x+M.position.x))/th+tmp.z,(Math.abs(tmp.y+M.position.y))/tv+tmp.z)}return d*1.035};
+const tilted=k=>.6*k;
+let base=9;
+// one distance for rest, idle sway and entrance, so none of them zooms
+function frame(){const q=new Q();base=0;for(const y of[-.12,0,.12])base=Math.max(base,need(qOf(Y0+y,P0,q)));
+for(let k=0;k<=1;k+=.2)base=Math.max(base,need(qOf(Y0,P0,q).premultiply(qa.setFromAxisAngle(axis,tilted(k)))))}
+const pose=()=>{qOf(yaw,pit,M.quaternion);
+if(et<DUR){const p=Math.min(et/1.05,1),A=.5,e=p<A?p*p/A:1-(1-p)*(1-p)/(1-A),settle=p<1?0:-.018*Math.sin(Math.PI*(et-1.05)/(DUR-1.05));
+M.quaternion.premultiply(qa.setFromAxisAngle(axis,tilted(1-e)+settle))}
+// back off only when a dragged angle would otherwise be cut off
+C.position.set(0,0,Math.max(base,need(M.quaternion)));c.style.pointerEvents=et<DUR?'none':''};
+window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;et=still?DUR:0;shown=false;dirty=true;
+const root=document.documentElement;root.classList.add('h4wait')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
 if(et<DUR){if(shown){et+=dt;dirty=true}}else if(!drag)step(dt);
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
 if(!shown){shown=true;requestAnimationFrame(()=>document.documentElement.classList.remove('h4wait'))}});
 }catch(e){console.error(e);h4fail()}})();
+
+// returning to Home: top of the page, entrance again
+(()=>{const onHome=()=>document.querySelector('[data-v=home]').classList.contains('on');let was=null;
+const replay=()=>{scrollTo({top:0,behavior:'instant'});if(window.heroReplay&&!window.h4dead)heroReplay()};
+addEventListener('DOMContentLoaded',()=>{was=onHome()});
+addEventListener('hashchange',()=>setTimeout(()=>{const now=onHome(),h=location.hash;if(now&&!was&&(h===''||h==='#home'))replay();was=now},30));
+document.addEventListener('click',e=>{const a=e.target.closest('header a');if(a&&(a.hash==='#home'||a.classList.contains('logo')||a.classList.contains('mark'))&&onHome()&&(location.hash===a.hash||!a.hash)){e.preventDefault();replay()}else if(a&&a.hash==='#home'&&onHome())setTimeout(replay,40)},true);
+addEventListener('pageshow',e=>{if(e.persisted&&onHome())replay()})})();

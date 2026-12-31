@@ -56,6 +56,13 @@ class BuildHelpersTest(unittest.TestCase):
         targets = [a["href"][1:] for a in soup.find_all("a")]
         self.assertEqual(targets, [h["id"] for h in soup.find_all("h2")])
 
+    def test_both_menus_link_to_the_project_page(self):
+        template = '<div class="projects" id="list"></div><div class="choose" id="choose"></div>'
+        project = {"repo": "Demo", "url": "/projects/demo/", "title": "Demo", "description": "d", "cover": "", "art_ne": {}}
+        out = build_site.inject_project_cards(template, [project])
+        self.assertEqual(out.count('href="/projects/demo/"'), 2)
+        self.assertNotIn("#g/", out)
+
     def test_drawings_are_found_by_file_name(self):
         art = build_site.discover_art(["old/a-NE.svg", "images/a_V5.1-NE.svg", "images/a_V5.2-ne.svg", "images/a-Top.svg", "images/x.svg"])
         self.assertEqual(art["ne"], {"5.1": "images/a_V5.1-NE.svg", "5.2": "images/a_V5.2-ne.svg", "": "old/a-NE.svg"})
