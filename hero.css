@@ -13,6 +13,19 @@
 .hr4 dl div{padding:20px;font-size:15px}.hr4 dl div+div{border-left:1px solid #ffffff17}
 .hr4 dt{font:600 1.7rem/1.2 Head,sans-serif}.hr4 dd{margin:0;color:#9ba6ac}
 @media(max-width:860px){.hr4{grid-template-columns:minmax(0,1fr)}.hr4 figure{height:56vh;min-height:340px}.hr4 dl{grid-template-columns:1fr 1fr}.hr4 dl div+div{border-left:0;border-top:1px solid #ffffff17}.hr4 .act a{flex:1 1 40%;text-align:center}}
+/* large model: text and a ruled specification list on the left, viewer uses the full hero height */
+@media(min-width:861px){
+.hr4{grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto;align-content:center;gap:0 24px;min-height:calc(100svh - var(--h,84px) - 24px)}
+.hr4>div{grid-column:1;grid-row:1}.hr4 dl{grid-column:1;grid-row:2;align-self:start}
+.hr4 figure{grid-column:2;grid-row:1/3;align-self:stretch;min-height:clamp(440px,calc(100svh - var(--h,84px) - 30px),900px)}
+.hr4 canvas{height:100%}.hr4 figcaption{left:auto;right:0;text-align:right;font-size:13px}
+.hr4 h1{font-size:clamp(2.4rem,min(4.6vw,8vh),4.8rem);margin-bottom:2vh}.hr4 .h4-lead{margin-bottom:2.4vh;line-height:1.6}}
+.hr4 .act{gap:8px}.hr4 .act a{padding:11px 13px}
+.hr4 dl{display:block;background:none;backdrop-filter:none;border:0;margin-top:3vh}
+.hr4 dl div,.hr4 dl div+div{display:grid;grid-template-columns:8.5em 1fr;gap:12px;align-items:baseline;padding:min(9px,1.1vh) 0;border:0;border-top:1px solid #ffffff1f;font-size:13px;line-height:1.35}
+.hr4 dt{font-size:1.1rem}
+.page.first{padding-bottom:0;gap:0;justify-content:flex-start}
+@media(max-width:860px){.hr4{grid-template-columns:minmax(0,1fr)}.hr4 figure{height:64svh;min-height:380px}.hr4 dl div{padding:9px 0}}
 /* entrance */
 .hr4>div,.hr4 dl,.hr4 figcaption,.hr4 canvas,.hr4 figure img{transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
 .hr4 canvas{transition:opacity .5s ease}

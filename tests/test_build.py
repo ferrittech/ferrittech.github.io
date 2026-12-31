@@ -56,6 +56,12 @@ class BuildHelpersTest(unittest.TestCase):
         targets = [a["href"][1:] for a in soup.find_all("a")]
         self.assertEqual(targets, [h["id"] for h in soup.find_all("h2")])
 
+    def test_drawings_are_found_by_file_name(self):
+        art = build_site.discover_art(["old/a-NE.svg", "images/a_V5.1-NE.svg", "images/a_V5.2-ne.svg", "images/a-Top.svg", "images/x.svg"])
+        self.assertEqual(art["ne"], {"5.1": "images/a_V5.1-NE.svg", "5.2": "images/a_V5.2-ne.svg", "": "old/a-NE.svg"})
+        self.assertEqual(build_site.latest(art["ne"]), "images/a_V5.2-ne.svg")
+        self.assertEqual(art["top"], {"": "images/a-Top.svg"})
+
     def test_sitemap_is_valid_xml_and_has_project_urls(self):
         xml = build_site.build_sitemap([{"url": "/projects/demo/", "pushed_at": "2026-12-30T00:00:00Z"}])
         root = ET.fromstring(xml)
@@ -83,6 +89,8 @@ class EndToEndBuildTest(unittest.TestCase):
             )
             (first / "images" / "main.jpg").write_bytes(b"image fixture")
             (first / "images" / "detail.jpg").write_bytes(b"detail image fixture")
+            for name in ("Shell_V5.2-NE.svg", "Shell_V5.1-NE.svg", "Shell-Top.svg"):
+                (first / "images" / name).write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
             (first / "files" / "shell.stl").write_bytes(b"model fixture")
             (second / "README.md").write_text("# New Project\n\nAnother project description.\n", encoding="utf-8")
             output = temp / "dist"

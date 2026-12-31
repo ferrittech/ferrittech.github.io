@@ -211,6 +211,54 @@ def render_markdown(markdown: str, repo: dict, readme_path: str) -> str:
     return clean
 
 
+ART_PATTERN = re.compile(r"(?:_v(\d+\.\d+))?-(ne|top)\.svg$", re.I)
+
+# Shown on the version selector. Keep in step with the shell README.
+VERSION_INFO = {"iPod_5G-7G_Shell": {
+    "5.2": {"label": "V5.2", "text": "The 17 mm shell, with room for an optional AirTag (2nd gen) powered by the iPod battery. The internal layout can be reshuffled, which makes it more forgiving to put together.",
+            "specs": [("Thickness", "17 mm"), ("AirTag", "Optional, 2nd gen"), ("Layout", "Can be reshuffled"), ("Assembly", "More forgiving fit. AirTag adds a regulator, capacitors and speaker rebuild")]},
+    "5.1": {"label": "V5.1", "text": "The slimmer 14 mm base shell. Same USB-C, Bluetooth and haptics, without AirTag support.",
+            "specs": [("Thickness", "14 mm"), ("AirTag", "Not supported"), ("Layout", "Base layout"), ("Assembly", "No AirTag wiring, but a tighter fit")]},
+}}
+
+
+def discover_art(files: list[str]) -> dict:
+    """Pick the NE (menu) and Top (guide) SVGs by filename; images/ wins over other folders."""
+    found: dict = {"ne": {}, "top": {}}
+    for path in sorted(files, key=lambda p: (not p.lower().startswith("images/"), p.lower())):
+        match = ART_PATTERN.search(path)
+        if match:
+            found[match.group(2).lower()].setdefault(match.group(1) or "", path)
+    return found
+
+
+def latest(versions: dict) -> str:
+    if not versions:
+        return ""
+    return versions[max(versions, key=lambda v: tuple(int(n) for n in v.split(".")) if v else (0,))]
+
+
+def version_selector(project: dict) -> str:
+    repo, art = project["repo"], project["art_ne"]
+    info = VERSION_INFO.get(repo) or {v: {"label": f"V{v}", "text": "", "specs": []} for v in art if v}
+    if len(info) < 2:
+        return ""
+    order = sorted(info, key=lambda v: tuple(int(n) for n in v.split(".")), reverse=True)
+    buttons = slides = panels = ""
+    for index, version in enumerate(order):
+        entry, label = info[version], html.escape(info[version]["label"])
+        source = art.get(version) or ("/assets/shell-linework.svg" if repo == "iPod_5G-7G_Shell" and version == "5.2" else "")
+        picture = (f'<img src="{html.escape(source, quote=True)}" alt="{label} drawing">' if source
+                   else f'<span class="art-missing">{label} drawing coming soon</span>')
+        buttons += f'<button type="button" data-v="{index}" aria-pressed="{str(index == 0).lower()}">{label}</button>'
+        slides += f"<div>{picture}</div>"
+        rows = "".join(f"<div><dt>{html.escape(k)}</dt><dd>{html.escape(t)}</dd></div>" for k, t in entry["specs"])
+        panels += f'<div class="vpanel"{"" if index == 0 else " hidden"}><p>{html.escape(entry["text"])}</p><dl>{rows}</dl></div>'
+    return (f'<section class="vsel"><div class="vstage"><div class="vtrack">{slides}</div></div>'
+            f'<div><div class="vbtns" role="group" aria-label="Shell version">{buttons}</div><div aria-live="polite">{panels}</div></div></section>'
+            '<script src="/versions.js" defer></script>')
+
+
 def make_project(repo_info: dict, repo_dir: Path, files: list[str], slug: str) -> dict | None:
     readme_path = find_readme(files)
     if not readme_path:
@@ -267,6 +315,19 @@ def make_project(repo_info: dict, repo_dir: Path, files: list[str], slug: str) -
         cover = raw_url(OWNER, repo_info["name"], repo_info["default_branch"], fallback) if fallback else ""
 
     content_html = render_markdown(body_md, repo, readme_path)
+    art = discover_art(files)
+    art_files: dict[str, str] = {}
+
+    def publish(path: str) -> str:
+        if not path:
+            return ""
+        name = f"{slug}/{Path(path).name}"
+        art_files[name] = (repo_dir / path).read_text(encoding="utf-8") if not (repo_dir / ".git").exists() else get_file(repo_dir, path)
+        return "/art/" + urllib.parse.quote(name)
+
+    art_ne = {version: publish(path) for version, path in art["ne"].items()}
+    art_top = publish(latest(art["top"]))
+    image_paths = [p for p in image_paths if not ART_PATTERN.search(p)]
     referenced_images = {img.get("src", "") for img in soup.find_all("img")}
     gallery_paths = []
     for path in image_paths:
@@ -287,6 +348,7 @@ def make_project(repo_info: dict, repo_dir: Path, files: list[str], slug: str) -
     return {
         "repo": repo_info["name"], "title": title, "description": description,
         "category": category, "slug": slug, "url": f"/projects/{slug}/",
+        "art_ne": art_ne, "art_top": art_top, "art_files": art_files,
         "cover": cover, "branch": repo_info["default_branch"],
         "pushed_at": repo_info.get("pushed_at", ""), "html": content_html,
         "downloads": downloadable, "gallery": gallery_paths,
@@ -311,8 +373,9 @@ def project_page(project: dict) -> str:
     title = html.escape(project["title"])
     description = html.escape(project["description"], quote=True)
     canonical = SITE_URL + project["url"]
-    cover = (f'<img class="project-cover" src="{html.escape(project["cover"], quote=True)}" alt="{title}" loading="eager">'
-             if project["cover"] else '<div class="project-cover project-cover-empty" aria-hidden="true"></div>')
+    box = project.get("art_top") or project["cover"]
+    cover = (f'<img class="project-cover{" project-art" if project.get("art_top") else ""}" src="{html.escape(box, quote=True)}" alt="{title}" loading="eager">'
+             if box else '<div class="project-cover project-cover-empty" aria-hidden="true"></div>')
     gallery_html = ""
     if project.get("gallery"):
         figures = "".join(
@@ -361,7 +424,7 @@ def project_page(project: dict) -> str:
 <header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Project Guides</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></div></header>
 <main class="project-main">
 <div class="project-breadcrumb"><a href="/#projects">Projects</a><span>/</span><span>{title}</span></div>
-<section class="project-hero"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
+{version_selector(project)}<section class="project-hero{" has-versions" if version_selector(project) else ""}"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
 <div class="project-layout"><article class="project-markdown">{project['html']}</article><aside class="project-aside"><div class="aside-kicker">PROJECT SOURCE</div><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a><div class="aside-rule"></div><div class="aside-kicker">LAST UPDATED</div><p>{html.escape(project['pushed_at'][:10] or 'See repository')}</p></aside></div>
 {gallery_html}
 {downloads_html}
@@ -372,8 +435,11 @@ def project_page(project: dict) -> str:
 
 
 def card_html(project: dict, href: str) -> str:
-    image = (f'<img class="art" src="{html.escape(project["cover"], quote=True)}" alt="{html.escape(project["title"], quote=True)}" loading="lazy">'
-             if project["cover"] else '<div class="art art-empty" aria-hidden="true"></div>')
+    drawing = latest(project.get("art_ne", {}))
+    if not drawing and project.get("repo") == "iPod_5G-7G_Shell":
+        drawing = "/assets/shell-linework.svg"
+    image = (f'<img class="art" src="{html.escape(drawing, quote=True)}" alt="{html.escape(project["title"], quote=True)}" loading="lazy">'
+             if drawing else '<div class="art art-empty" aria-hidden="true">Linework coming soon</div>')
     return (f'<a class="pt" href="{html.escape(href, quote=True)}">{image}'
             f'<b>{html.escape(project["title"])}</b><span>{html.escape(project["description"])}</span></a>')
 
@@ -466,6 +532,11 @@ def main() -> int:
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(project_page(project), encoding="utf-8")
     public_index = [{k: p[k] for k in ("repo", "title", "description", "category", "slug", "url", "cover", "branch", "github", "order")} for p in projects]
+    for project in projects:
+        for name, content in project["art_files"].items():
+            target = output / "art" / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
     (output / "projects.json").write_text(json.dumps(public_index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     index_path = output / "index.html"
     index_path.write_text(inject_project_cards(index_path.read_text(encoding="utf-8"), projects), encoding="utf-8")

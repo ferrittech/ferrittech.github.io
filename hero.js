@@ -33,20 +33,20 @@ c.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY];halt();c.setPointerCapture(ev.
 c.onpointermove=ev=>{if(!drag)return;turn((ev.clientX-drag[0])*.008,(ev.clientY-drag[1])*.008);drag=[ev.clientX,ev.clientY]};
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
 c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(k){ev.preventDefault();ev.stopPropagation();turn(...k)}};
-new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.position.set(0,0,9.19*Math.max(1,.9/C.aspect));C.updateProjectionMatrix();dirty=true;}).observe(fig);
+new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.position.set(0,0,8.4*Math.max(1,.85/C.aspect));C.updateProjectionMatrix();dirty=true;}).observe(fig);
 new IntersectionObserver(en=>seen=en[0].isIntersecting).observe(c);
 // critically damped spring home (shortest way round), then a sway that fades in
 const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+.11*env*Math.sin(phase)),Math.cos(yaw-Y0+.11*env*Math.sin(phase))),ep=pit-P0;
 if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
-// entrance: descends and swivels in, nearest bottom corner leading, settling into the home pose
-const UP=new V3(0,1,0),rest=new Q().setFromEuler(eu.set(P0,Y0,LEAN)).multiply(B);
-const lead=[[-1,0],[-1,1],[1,0],[1,1]].map(([x,d])=>new V3(x*32.5,d?8.75:-8.75,53).multiplyScalar(3/106.6).applyQuaternion(rest)).sort((a,b)=>b.z-a.z)[0];
-const axis=lead.clone().cross(new V3(0,-1,0)).normalize(),qa=new Q(),qb=new Q(),DUR=1.7;let et=still?DUR:0,shown=false;
-const pose=()=>{const k=et>=DUR?0:Math.exp(-4*et)*(Math.cos(4*et)+Math.sin(4*et));
-M.quaternion.setFromEuler(eu.set(pit,yaw,LEAN)).multiply(B).premultiply(qa.setFromAxisAngle(UP,-1.1*k)).premultiply(qb.setFromAxisAngle(axis,.45*k));
-M.scale.setScalar(1-.12*k);c.style.transform=k?`translateY(${-70*k}px)`:'';c.style.pointerEvents=k?'none':''};
+// entrance: a straight vertical drop into the resting pose, in front of the page
+const FALL=.95,DUR=FALL+.25;let et=still?DUR:0,shown=false,lift=0;
+const pose=()=>{M.quaternion.setFromEuler(eu.set(pit,yaw,LEAN)).multiply(B);
+if(et>=DUR){c.style.transform=c.style.zIndex=c.style.pointerEvents='';return}
+if(!lift){c.style.transform='';lift=Math.max(innerHeight*.75,c.getBoundingClientRect().bottom)}
+const p=Math.min(et/FALL,1),A=.6,k=p<A?p*p/A:1-(1-p)*(1-p)/(1-A),dip=p<1?0:7*Math.sin(Math.PI*(et-FALL)/(DUR-FALL));
+c.style.zIndex=20;c.style.pointerEvents='none';c.style.transform=`translateY(${-lift*(1-k)+dip}px)`};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
 if(et<DUR){if(shown){et+=dt;dirty=true}}else if(!drag)step(dt);
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);

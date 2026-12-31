@@ -80,18 +80,21 @@ const draw=ms=>{const w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);if(cv
 draw(0);addEventListener('resize',()=>draw(last));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const loop=ms=>{if(ms-last>32){last=ms;draw(ms)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}})();
 
-// pager: one wheel or key press moves one page on the home view
-(()=>{const pages=$$('.page'),watch=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{rootMargin:'-30% 0px -30% 0px'});pages.forEach(x=>watch.observe(x));
-const desk=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)');let until=0;
-function step(d,e){if(!desk.matches||!$('[data-v=home]').classList.contains('on')||$('#sheet').classList.contains('open'))return;
-const now=performance.now();if(now<until){e.preventDefault();until=Math.max(until,now+180);return}
-const h=head.offsetHeight;let i=0;pages.forEach((x,k)=>{if(x.getBoundingClientRect().top<=h+8)i=k});
-const c=pages[i],r=c.getBoundingClientRect();
-if(d>0&&r.bottom>innerHeight+8||d<0&&r.top<h-8)return; // taller than the screen: scroll it first
-const n=pages[i+d];if(!n)return;e.preventDefault();until=now+950;c.classList.remove('in');
-setTimeout(()=>{scrollTo({top:n.getBoundingClientRect().top+scrollY-h,behavior:'smooth'});setTimeout(()=>n.classList.add('in'),250)},220)}
+// hero hand-off: one quick glide to the next section; all other scrolling is native
+(()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)');let busy=false,tail=0,start=null;
+const marks=()=>{const p=$$('.page');if(!$('[data-v=home]').classList.contains('on')||$('#sheet').classList.contains('open')||calm.matches||p.length<2)return null;
+const h=head.offsetHeight,next=p[1].getBoundingClientRect().top+scrollY-h;return next<=innerHeight+8?next:null}; // hero taller than the screen: never skip it
+function glide(to){busy=true;const from=scrollY,t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/380);
+scrollTo({top:from+(to-from)*(1-Math.pow(1-k,3)),behavior:'instant'});if(k<1)requestAnimationFrame(tick);else busy=false};requestAnimationFrame(tick)}
+function step(d,e){const next=marks();if(next===null)return;
+if(busy||d>0&&performance.now()<tail){e.preventDefault();if(e.type==='wheel')tail=performance.now()+90;return}
+if(d>0&&scrollY<next-4){e.preventDefault();tail=performance.now()+90;glide(next)}
+else if(d<0&&scrollY>4&&scrollY<=next+4){e.preventDefault();glide(0)}}
 addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX))step(Math.sign(e.deltaY),e)},{passive:false});
-addEventListener('keydown',e=>{if(e.target.closest('button,a,input'))return;const d={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(d)step(d,e)})})();
+addEventListener('keydown',e=>{if(e.target.closest('button,a,input,summary,canvas'))return;const d={PageDown:1,ArrowDown:1,' ':e.shiftKey?-1:1,PageUp:-1,ArrowUp:-1}[e.key];if(d)step(d,e)});
+addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('canvas')?[e.touches[0].clientY,scrollY]:null},{passive:true});
+addEventListener('touchend',e=>{const next=marks();if(!start||next===null||busy)return;const d=start[0]-e.changedTouches[0].clientY;
+if(d>40&&start[1]<8&&scrollY<next)glide(next);else if(d<-40&&Math.abs(start[1]-next)<8)glide(0)},{passive:true})})();
 
 // project tiles
 function tiles(main){const all=repos.some(r=>PARTS.adapter.test(r))?repos:[...repos,'adapter'];
