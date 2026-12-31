@@ -421,7 +421,7 @@ def project_page(project: dict) -> str:
 <script type="application/ld+json">{schema_json}</script>
 <link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=16">
 </head><body class="project-page">
-<header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Project Guides</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></div></header>
+<header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Project Guides</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></div></header>
 <main class="project-main">
 <div class="project-breadcrumb"><a href="/#projects">Projects</a><span>/</span><span>{title}</span></div>
 <section class="project-hero{" has-versions" if version_selector(project) else ""}"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="#guide">Read the guide</a>{'<a href="#downloads">Get the files</a>' if downloads_html else ""}<a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>

@@ -24,7 +24,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,Q=THREE.Quater
 const rad=Math.PI/180,LEAN=-27.32*rad,P0=-23.17*rad,Y0=-28.22*rad,LO=-65*rad,HI=40*rad,SOFT=30*rad;
 const B=new Q().setFromAxisAngle(new V3(1,0,0),Math.PI/2),eu=new THREE.Euler(0,0,0,'ZXY');
 let yaw=Y0,pit=P0,vy=0,vp=0,drag=null,prev=0,phase=0,env=0,seen=true,dirty=true;
-M.position.set(0.056,0.118,0);
+M.position.set(0,0,0);
 const halt=()=>{vy=vp=env=phase=0};
 // sensitivity fades out inside the last 30 degrees before either limit
 const tilt=(p,d)=>{const lim=d>0?HI:LO,room=Math.abs(lim-p);return room>SOFT?p+d:lim-(lim-p)*Math.exp(-Math.abs(d)/SOFT)};
@@ -53,14 +53,13 @@ d=Math.max(d,(Math.abs(tmp.x+M.position.x))/th+tmp.z,(Math.abs(tmp.y+M.position.
 // post-multiplied, so it turns in model space: positive angles raise the front and the nearest long edge
 const rolled=(q,k)=>q.multiply(qa.setFromAxisAngle(Z,ROLL*k));
 let base=9;
-// one distance for rest, idle sway and entrance, so none of them zooms
-function frame(){const q=new Q();base=0;for(const y of[-SWAY,0,SWAY])base=Math.max(base,need(qOf(Y0+y,P0,q)));
-for(let k=0;k<=1;k+=.2)base=Math.max(base,need(rolled(qOf(Y0,P0,q),k)))}
+// one fixed distance per canvas size, fitted to every reachable angle: all yaw, the full tilt range and the entrance roll
+function frame(){const q=new Q();base=0;for(let y=0;y<72;y++)for(let p=0;p<=21;p++)base=Math.max(base,need(qOf(y*5*rad,LO+(HI-LO)*p/21,q)));
+for(let k=0;k<=1;k+=.1)base=Math.max(base,need(rolled(qOf(Y0,P0,q),k)))}
 const pose=()=>{qOf(yaw,pit,M.quaternion);
 // released from rest: speeds up, then eases into place with no bounce
 if(et<DUR){const p=Math.min(et/DUR,1),e=p*p*p*(20-45*p+36*p*p-10*p*p*p);rolled(M.quaternion,1-e)}
-// back off only when a dragged angle would otherwise be cut off
-C.position.set(0,0,Math.max(base,need(M.quaternion)));c.style.pointerEvents=et<DUR?'none':''};
+C.position.set(0,0,base);c.style.pointerEvents=et<DUR?'none':''};
 window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;et=still?DUR:0;shown=false;dirty=true;
 const root=document.documentElement;root.classList.add('h4wait')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
