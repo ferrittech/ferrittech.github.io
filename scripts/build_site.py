@@ -40,7 +40,6 @@ ALLOWED_TAGS = set(bleach.sanitizer.ALLOWED_TAGS) | {
 }
 ALLOWED_ATTRIBUTES = {
     "*": ["id"],
-    "p": ["align"],
     "a": ["href", "title", "target", "rel"],
     "img": ["src", "alt", "title", "width", "height", "loading"],
     "code": ["class"],
@@ -48,7 +47,7 @@ ALLOWED_ATTRIBUTES = {
     "th": ["align"],
     "td": ["align"],
 }
-MD = MarkdownIt("commonmark", {"html": True, "breaks": False, "linkify": False}).enable(
+MD = MarkdownIt("commonmark", {"html": False, "breaks": False, "linkify": False}).enable(
     ["table", "strikethrough"]
 )
 
@@ -171,13 +170,11 @@ def plain_text(markup: str) -> str:
 
 
 def render_markdown(markdown: str, repo: dict, readme_path: str) -> str:
-    markdown = re.sub(r"(?m)^> \[!(\w+)\]\s*$", lambda m: f"> **{m.group(1).title()}**\n>", markdown)
-    soup = BeautifulSoup(MD.render(markdown), "html.parser")
-    for bad in soup.find_all(["script", "style"]):
-        bad.decompose()
+    rendered = MD.render(markdown)
+    soup = BeautifulSoup(rendered, "html.parser")
     used_ids: set[str] = set()
     for heading in soup.find_all(re.compile(r"^h[1-6]$")):
-        base = re.sub(r"[^\w\- ]", "", heading.get_text().strip().lower()).replace(" ", "-") or "section"
+        base = slugify(heading.get_text(" ", strip=True))
         candidate = base
         number = 2
         while candidate in used_ids:
@@ -226,9 +223,6 @@ def make_project(repo_info: dict, repo_dir: Path, files: list[str], slug: str) -
     if readme_title and readme_title.get_text(" ", strip=True).casefold() == title.casefold():
         readme_title.decompose()
         body_md = re.sub(r"\A\s*#\s+[^\n]+\s*\n", "", body_md, count=1)
-    if repo_info["name"] == "iPod_5G-7G_Shell" and not metadata.get("title"):
-        title = "iPod 5G-7G Shell V5"
-        body_md = re.sub(r"(?m)\A(?:.*\n){0,8}?#\s+[^\n]+\n", lambda m: re.sub(r"(?m)^#\s+.*\n", "", m.group(0)), body_md, count=1)
     first_paragraph = next((p.get_text(" ", strip=True) for p in soup.find_all("p") if p.get_text(" ", strip=True)), "")
     description = str(metadata.get("description") or repo_info.get("description") or first_paragraph or f"{title} by Ferrit Tech.").strip()
     description = re.sub(r"\s+", " ", description)[:300]
@@ -298,82 +292,35 @@ def file_category(extension: str) -> str:
     return "Other files"
 
 
-GROUP_NOTES = {
-    "3D-printing files": "Meshes ready to slice and print.",
-    "CAD and design files": "Editable source geometry, for changing the design.",
-    "Documents": "Guides and references.",
-    "Archives": "Bundled files.",
-    "Other files": "Firmware, drawings and other supporting files.",
-}
-SHELL_REPO = "iPod_5G-7G_Shell"
-
-
-def only_version(name: str) -> str:
-    found = {v for v in ("1", "2") if re.search(rf"v?5[._]?{v}(?!\d)", name, re.I)}
-    if "airtag" in name.lower():
-        found.add("2")
-    return f"5.{found.pop()}" if len(found) == 1 else ""
-
-
-def tag_version_sections(markup: str) -> str:
-    soup = BeautifulSoup(markup, "html.parser")
-    for heading in soup.find_all(["h2", "h3"]):
-        if "V5.2 only" not in heading.get_text():
-            continue
-        node = heading
-        while node is not None:
-            if getattr(node, "name", None):
-                if node is not heading and node.name in ("h1", "h2", heading.name):
-                    break
-                node["data-v"] = "5.2"
-            node = node.next_sibling
-    return str(soup)
-
-
 def project_page(project: dict) -> str:
-    esc = lambda value: html.escape(str(value), quote=True)
-    title, description = esc(project["title"]), esc(project["description"])
+    title = html.escape(project["title"])
+    description = html.escape(project["description"], quote=True)
     canonical = SITE_URL + project["url"]
-    shell = project.get("repo") == SHELL_REPO
-    link = 'target="_blank" rel="noopener noreferrer"'
-    cover = f'<img src="{esc(project["cover"])}" alt="{title}">' if project["cover"] else ""
-    switch = visual = specs = ""
-    if shell:
-        art = {Path(i["path"]).stem.lower(): i["url"] for i in project.get("gallery", [])}
-        older = art.get("backplate-v5.1-linework")
-        older_html = (f'<img src="{esc(older)}" alt="Line drawing of V5.1">' if older
-                      else f'{cover}<p>A V5.1 line drawing has not been added yet.</p>')
-        switch = ('<div role="group" aria-label="Shell version"><button class="btn" data-set="5.1" aria-pressed="false">V5.1 base</button>'
-                  '<button class="btn" data-set="5.2" aria-pressed="true">V5.2 with AirTag</button></div>')
-        visual = ('<figure data-v="5.2"><canvas tabindex="0" aria-label="CAD linework of the V5.2 backplate. Drag or use arrow keys to rotate."></canvas></figure>'
-                  f'<div data-v="5.1" hidden>{older_html}</div>')
-        specs = ('<div class="cols"><div><h3>Power and data</h3><p>4000 mAh custom cell. USB-C charging and USB 2.0 data. 30-pin port kept.</p></div>'
-                 '<div><h3>Audio and feel</h3><p>Built-in Bluetooth transmitter and iPhone XS Taptic Engine.</p></div>'
-                 '<div><h3>Assembly</h3><p>Screwed together for easy servicing.<span data-v="5.2"> AirTag 2 tracking.</span></p></div></div>')
-    groups: dict[str, list[dict]] = {}
-    for item in project["downloads"]:
-        groups.setdefault(item["category"], []).append(item)
-    blocks = ""
-    for category, items in groups.items():
-        rows = ""
-        for item in items:
-            version = only_version(item["name"]) if shell else ""
-            attr = f' data-v="{version}"' if version else ""
-            rows += f'<li{attr}><a href="{esc(item["url"])}" {link}><b>{esc(item["name"])}</b><small>{esc(item["path"])}</small></a></li>'
-        blocks += f'<h3>{esc(category)}</h3><p>{GROUP_NOTES.get(category, "")}</p><ul class="dl">{rows}</ul>'
-    downloads_html = ""
-    if blocks:
-        archive = f'{project["github"]}/archive/refs/heads/{project.get("branch", "main")}.zip'
-        downloads_html = (f'<section class="band warm" id="downloads"><h2>Downloads</h2><div>{blocks}</div><a class="btn" href="{esc(archive)}">Download everything (ZIP)</a>'
-                          '<p>If these files are useful, you can <a href="/support/">support continued development</a>.</p></section>')
+    cover = (f'<img class="project-cover" src="{html.escape(project["cover"], quote=True)}" alt="{title}" loading="eager">'
+             if project["cover"] else '<div class="project-cover project-cover-empty" aria-hidden="true"></div>')
     gallery_html = ""
     if project.get("gallery"):
-        figures = "".join(f'<a class="pt" href="{esc(i["url"])}" {link}><img class="art" src="{esc(i["url"])}" alt="{esc(i["name"])}" loading="lazy"><span>{esc(i["name"])}</span></a>' for i in project["gallery"])
-        gallery_html = f'<section class="band air"><h2>Gallery</h2><div class="cards">{figures}</div></section>'
-    body = tag_version_sections(project["html"]) if shell else project["html"]
-    jump = '<a class="btn on" href="#guide">Read the guide</a>' + ('<a class="btn" href="#downloads">Get the files</a>' if blocks else "")
-    commission = '<a class="btn" href="/commissions/">Commission a build</a>' if shell else ""
-    scripts = "<script src=\"/assets/three.min.js\"></script><script src=\"/viewer.js\"></script><script src=\"/versions.js\"></script>" if shell else ""
+        figures = "".join(
+            f'<figure><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
+            f'<img src="{html.escape(item["url"], quote=True)}" alt="{html.escape(item["name"], quote=True)}" loading="lazy"></a>'
+            f'<figcaption>{html.escape(item["name"])}</figcaption></figure>'
+            for item in project["gallery"]
+        )
+        gallery_html = f'<section class="project-gallery"><div class="section-kicker">MORE VIEWS</div><h2>Project images</h2><div class="project-gallery-grid">{figures}</div></section>'
+    downloads_html = ""
+    if project["downloads"]:
+        groups: dict[str, list[dict]] = {}
+        for item in project["downloads"]:
+            groups.setdefault(item["category"], []).append(item)
+        blocks = []
+        for category, items in groups.items():
+            links = "".join(
+                f'<li><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
+                f'<span>{html.escape(item["name"])}</span><small>{html.escape(item["path"])}</small></a></li>'
+                for item in items
+            )
+            blocks.append(f'<section class="download-group"><h3>{html.escape(category)}</h3><ul>{links}</ul></section>')
+        downloads_html = '<section class="project-downloads" aria-labelledby="downloads-title"><div class="section-kicker">FILES &amp; RESOURCES</div><h2 id="downloads-title">Downloads</h2>' + "".join(blocks) + "</section>"
     schema = {
         "@context": "https://schema.org", "@type": "CreativeWork",
         "name": project["title"], "description": project["description"],
@@ -382,23 +329,30 @@ def project_page(project: dict) -> str:
         "isBasedOn": project["github"],
     }
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
-    cover_meta = f'<meta property="og:image" content="{esc(project["cover"])}">' if project["cover"] else ""
-    nav = '<a href="/">Home</a><a href="/projects/" aria-current="page">Projects</a><a href="/commissions/">Commissions</a><a href="/support/">Support</a>'
     return f'''<!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} | Ferrit Tech</title><meta name="description" content="{esc(project["description"][:160])}">
-<meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="{canonical}">
-<meta property="og:type" content="article"><meta property="og:title" content="{title} | Ferrit Tech"><meta property="og:description" content="{description}"><meta property="og:url" content="{canonical}">{cover_meta}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title} | Ferrit Tech</title><meta name="description" content="{description[:160]}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Ferrit Tech">
+<meta property="og:title" content="{title} | Ferrit Tech"><meta property="og:description" content="{description[:200]}">
+<meta property="og:url" content="{canonical}">
+{f'<meta property="og:image" content="{html.escape(project["cover"], quote=True)}">' if project['cover'] else ''}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
-<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/site.css">
-</head><body><a class="skip" href="#main">Skip to content</a><div id="atm"></div>
-<header><a href="/"><img class="wm" src="/assets/04155c7e.png" alt="ferrit tech"></a><nav>{nav}</nav><a href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></header>
-<main id="main"><section class="wrapx phero"><div><h1>{title}</h1><p>{description}</p>{switch}{jump}{commission}</div><div>{visual or cover}</div></section>
-<div class="wrapx">{specs}</div>
-<article class="band ink" id="guide"><div class="md">{body}</div></article>
-{downloads_html}{gallery_html}</main>
-<footer><a href="/projects/">All projects</a> · <a href="{esc(project["github"])}" {link}>Source on GitHub</a> · <a href="/support/">Support the project</a></footer>{scripts}
+<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=16">
+</head><body class="project-page">
+<header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Project Guides</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></div></header>
+<main class="project-main">
+<div class="project-breadcrumb"><a href="/#projects">Projects</a><span>/</span><span>{title}</span></div>
+<section class="project-hero"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
+<div class="project-layout"><article class="project-markdown">{project['html']}</article><aside class="project-aside"><div class="aside-kicker">PROJECT SOURCE</div><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a><div class="aside-rule"></div><div class="aside-kicker">LAST UPDATED</div><p>{html.escape(project['pushed_at'][:10] or 'See repository')}</p></aside></div>
+{gallery_html}
+{downloads_html}
+<div class="project-end"><a href="/#projects">← Back to all projects</a><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></div>
+</main>
+<footer><div class="wrap"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p><nav><a href="/#pick">Project guides</a><a href="/#files">Files</a><a href="/#contact">Contact</a><a href="https://github.com/ferrittech" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></footer>
 </body></html>'''
 
 
@@ -409,23 +363,23 @@ def card_html(project: dict, href: str) -> str:
             f'<b>{html.escape(project["title"])}</b><span>{html.escape(project["description"])}</span></a>')
 
 
-def inject_project_cards(index_html: str, projects: list[dict], featured: bool = True) -> str:
-    def fill(markup: str, name: str, items: list[dict]) -> str:
-        cards = "".join(card_html(p, p["url"]) for p in items)
-        markup, count = re.subn(rf'(<div[^>]* id="{name}">)(</div>)', lambda m: m.group(1) + cards + m.group(2), markup, count=1)
-        if count != 1:
-            raise RuntimeError(f"Could not find the #{name} container")
-        return markup
-    if not featured:
-        return fill(index_html, "list", projects)
-    return fill(fill(index_html, "feature", projects[:1]), "list", projects[1:])
+def inject_project_cards(index_html: str, projects: list[dict]) -> str:
+    project_cards = "".join(card_html(p, p["url"]) for p in projects)
+    guide_cards = "".join(card_html(p, "#g/" + urllib.parse.quote(p["repo"])) for p in projects)
+    index_html, n1 = re.subn(r'(<div class="projects" id="list">).*?(</div>)',
+                             lambda m: m.group(1) + project_cards + m.group(2), index_html, count=1, flags=re.S)
+    index_html, n2 = re.subn(r'(<div class="choose" id="choose">).*?(</div>)',
+                             lambda m: m.group(1) + guide_cards + m.group(2), index_html, count=1, flags=re.S)
+    if n1 != 1 or n2 != 1:
+        raise RuntimeError("Could not find the expected #list and #choose containers in index.html")
+    return index_html
 
 
 def build_sitemap(projects: list[dict]) -> str:
     ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
     ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     root = ET.Element(ns + "urlset")
-    all_urls = [(SITE_URL + "/", "")] + [(SITE_URL + f"/{name}/", "") for name in ("projects", "commissions", "support")] + [(SITE_URL + p["url"], p.get("pushed_at", "")) for p in projects]
+    all_urls = [(SITE_URL + "/", "")] + [(SITE_URL + p["url"], p.get("pushed_at", "")) for p in projects]
     for loc, lastmod in all_urls:
         node = ET.SubElement(root, ns + "url")
         ET.SubElement(node, ns + "loc").text = loc
@@ -500,8 +454,6 @@ def main() -> int:
     (output / "projects.json").write_text(json.dumps(public_index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     index_path = output / "index.html"
     index_path.write_text(inject_project_cards(index_path.read_text(encoding="utf-8"), projects), encoding="utf-8")
-    listing = output / "projects" / "index.html"
-    listing.write_text(inject_project_cards(listing.read_text(encoding="utf-8"), projects, featured=False), encoding="utf-8")
     (output / "sitemap.xml").write_text(build_sitemap(projects), encoding="utf-8")
     (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)

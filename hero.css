@@ -1,0 +1,22 @@
+/* approved v4 hero, scoped to .hr4 so nothing else is affected */
+.hr4{display:grid;grid-template-columns:5fr 7fr;gap:16px 24px;align-items:center;line-height:1.55}
+.hr4 h1{font-family:Head,sans-serif;font-weight:600;font-size:clamp(3rem,5.6vw,5rem);line-height:1;margin:0 0 24px}
+.hr4 .h4-lead{color:#9ba6ac;font-size:16px;line-height:1.8;max-width:40ch;margin:0 0 32px}
+.hr4 .act{display:flex;flex-wrap:wrap;gap:12px}
+.hr4 .act a{font-size:14px;font-weight:500;padding:13px 18px;border:1px solid #ffffff30;border-radius:6px;color:#F3F2EE;text-decoration:none}
+.hr4 .act a:first-child{background:#477D8C}
+.hr4 figure{position:relative;margin:0;height:100%;min-height:500px}
+.hr4 canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 28px);touch-action:pan-y;cursor:grab}
+.hr4 figure img:not(.loop){width:100%;height:calc(100% - 28px);object-fit:contain}
+.hr4 figcaption{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:14px;color:#9ba6ac;pointer-events:none}
+.hr4 dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);margin:0;background:#0e121540;backdrop-filter:blur(14px);border:solid #ffffff17;border-width:1px 0}
+.hr4 dl div{padding:20px;font-size:15px}.hr4 dl div+div{border-left:1px solid #ffffff17}
+.hr4 dt{font:600 1.7rem/1.2 Head,sans-serif}.hr4 dd{margin:0;color:#9ba6ac}
+@media(max-width:860px){.hr4{grid-template-columns:minmax(0,1fr)}.hr4 figure{height:56vh;min-height:340px}.hr4 dl{grid-template-columns:1fr 1fr}.hr4 dl div+div{border-left:0;border-top:1px solid #ffffff17}.hr4 .act a{flex:1 1 40%;text-align:center}}
+/* entrance */
+.hr4>div,.hr4 dl,.hr4 figcaption,.hr4 canvas,.hr4 figure img{transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+.hr4 canvas{transition:opacity .5s ease}
+.h4wait .hr4>div,.h4wait .hr4 dl{opacity:0;transform:translateY(16px)}
+.h4wait .hr4 figcaption,.h4wait .hr4 canvas,.h4wait .hr4 figure img{opacity:0;transition:none}
+@media(prefers-reduced-motion:reduce){.hr4 *{transition:none!important}.h4wait .hr4>div,.h4wait .hr4 dl{transform:none}}
+.hr4 img.loop{display:none!important}
