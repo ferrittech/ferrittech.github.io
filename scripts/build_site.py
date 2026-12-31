@@ -419,9 +419,9 @@ def project_page(project: dict) -> str:
 {f'<meta property="og:image" content="{html.escape(project["cover"], quote=True)}">' if project['cover'] else ''}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
-<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=22">
+<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=24">
 </head><body class="project-page">
-<header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Project Guides</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/9af0fc93.png" alt=""></a></div></header>
+<header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Projects</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/ft-disc.svg" alt=""></a></div></header>
 <main class="project-main">
 <div class="project-breadcrumb"><a href="/#projects">Projects</a><span>/</span><span>{title}</span></div>
 <section class="project-hero{" has-versions" if version_selector(project) else ""}"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="#guide">Read the guide</a>{'<a href="#downloads">Get the files</a>' if downloads_html else ""}<a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
@@ -431,7 +431,7 @@ def project_page(project: dict) -> str:
 {gallery_html}
 <div class="project-end"><a href="/#projects">← Back to all projects</a><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></div>
 </main>
-<footer class="end"><div class="end-in"><div class="end-base"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p><nav aria-label="Footer"><a href="/#pick">Project guides</a><a href="/projects/ipod-5g-7g-shell/#downloads">Files</a><a href="/commissions/">Commissions</a><a href="/#contact">Contact</a><a href="https://github.com/ferrittech" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></div></footer>
+<footer class="end"><div class="end-in"><div class="end-base"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p><nav aria-label="Footer"><a href="/#pick">Projects</a><a href="/projects/ipod-5g-7g-shell/#downloads">Files</a><a href="/commissions/">Commissions</a><a href="/#contact">Contact</a><a href="https://github.com/ferrittech" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></div></footer>
 </body></html>'''
 
 

@@ -1,3 +1,13 @@
+# Handoff (1 Jan 2027, v24), awaiting approval
+- New disc logo (assets/ft-disc.svg), header inset equal on top and sides, "Project Guides" renamed "Projects".
+- Library, intro: tiles on the left, text on the right (desktop). Home Projects links to the library.
+- Fixed: .home styles also hit body, double-insetting the page.
+
+# Handoff (1 Jan 2027, v23): footer redesign, awaiting approval
+- Footer is now tiles in the site style: intro, four contact tiles, teal support block. Logo removed, support text always shown (dropdown and short intro line gone).
+- Changed `index.html`, `style.css`; style cache version bumped to 23.
+- 9 of 9 tests pass. Home footer checked at 1440, 390 and 320 px. Not checked on a real phone. Nothing pushed.
+
 # Handoff (31 Dec 2026, v22): footer, contact/support and commissions, awaiting approval
 ## Changed since v21
 - Contact, support and footer are now one black, full-width footer (`index.html`, `style.css`). It shows on every homepage view.
