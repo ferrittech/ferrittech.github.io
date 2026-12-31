@@ -118,7 +118,7 @@ class EndToEndBuildTest(unittest.TestCase):
             homepage = (output / "index.html").read_text(encoding="utf-8")
             self.assertIn('href="/projects/new-project/"', homepage)
             sitemap = ET.parse(output / "sitemap.xml")
-            self.assertEqual(len(sitemap.getroot()), 3)
+            self.assertEqual(len(sitemap.getroot()), 4)
             self.assertTrue((output / ".nojekyll").exists())
             self.assertEqual((output / "google8ec69d9590e3e424.html").read_bytes(),
                              b"google-site-verification: google8ec69d9590e3e424.html")

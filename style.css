@@ -380,3 +380,46 @@ body:not(.home) .sup{display:none}
 .project-actions{flex-wrap:wrap}
 .project-page .project-hero.has-versions{padding-block:24px;min-height:0;margin-bottom:20px}
 .project-page .has-versions h1{font-size:clamp(2rem,3.4vw,3rem)}
+/* site footer: contact, support and legal line on solid black */
+footer.end{display:block;background:#000;color:var(--mute);border:0;padding:0;margin-top:40px;font:400 16px/1.7 Barlow,system-ui,sans-serif}
+.end-in{width:var(--w);max-width:1320px;margin:auto;padding:clamp(56px,7vw,96px) clamp(4px,2vw,32px) 32px}
+.end section{scroll-margin-top:12px}
+.end-contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,7vw,112px);align-items:start}
+.end img{width:170px;margin-bottom:32px}
+.end h2{color:var(--ink);font-size:clamp(2rem,3.4vw,2.8rem);margin:0 0 20px;text-wrap:balance}
+.end p{max-width:56ch;margin:0 0 14px}
+.end a.end-more{display:inline-flex;align-items:center;min-height:46px;margin-top:10px;padding:8px 18px;border:1px solid #ffffff3d;border-radius:8px;color:var(--ink);font-weight:500;text-decoration:none;transition:background .2s}
+.end a.end-more:hover{background:#ffffff14}
+.end-list>p{color:var(--ink);margin-bottom:18px}
+.end-list>a,.end-list>button{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:4px 16px;align-items:center;width:100%;min-height:62px;padding:14px 0;border:0;border-top:1px solid #ffffff26;border-radius:0;background:none;color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif;text-align:left;text-decoration:none}
+.end-list>:last-child{border-bottom:1px solid #ffffff26}
+.end-list i{color:var(--mute);font-size:14px}.end-list u{text-decoration:none}.end-list span{overflow-wrap:anywhere}
+.end-list>a:hover span,.end-list>button:hover u{color:#9bd0de;text-decoration:underline;text-underline-offset:4px}
+.end-list>button:hover{background:none}
+.end-support{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(32px,7vw,112px);margin-top:clamp(56px,7vw,88px);padding-top:32px;border-top:1px solid #477D8C;font-size:15px}
+.end .end-support h2{font-size:1.4rem}
+.end summary{cursor:pointer;color:var(--ink);min-height:44px;display:list-item;padding-top:8px}
+.end details p{margin-top:8px}
+.end .wise{display:inline-block;padding:0;margin-top:10px;background:none;color:var(--mute);font:inherit}
+.end a.wise{color:#9bd0de;text-decoration:underline;text-underline-offset:4px}
+.end-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;margin-top:56px;padding-top:24px;border-top:1px solid #ffffff1f;font-size:14px}
+.end-base p{margin:0;max-width:none}
+.end-base nav{display:flex;flex-wrap:wrap;gap:8px 24px}.end-base a{color:var(--mute);text-decoration:none}.end-base a:hover{color:var(--ink)}
+.end :is(a,button,summary):focus-visible,.com :is(a,button):focus-visible{outline:2px solid #9bd0de;outline-offset:3px}
+.project-page footer.end .end-in{padding-top:0}.project-page footer.end .end-base{margin-top:0;border:0}
+@media(max-width:860px){.end-contact,.end-support{grid-template-columns:minmax(0,1fr)}.end-in{padding-bottom:80px}.end-list>a,.end-list>button{grid-template-columns:minmax(0,1fr)}.end-base nav a{display:inline-flex;align-items:center;min-height:44px}}
+/* commissions page */
+.com{width:var(--w);max-width:1320px;margin:auto;padding:28px 0 32px;display:grid;gap:24px}
+.com .intro{margin:0}.com h1{font:600 clamp(2.5rem,5.5vw,4.6rem)/1.02 Head,sans-serif;margin:0;text-wrap:balance}
+.com .in-grid>div{padding-bottom:12px}
+.com ol{list-style:none;counter-reset:s;margin-top:24px}
+.com li{counter-increment:s;display:grid;grid-template-columns:2.5rem minmax(0,14rem) minmax(0,1fr);gap:4px 20px;padding:18px 0;border-top:1px solid #ffffff26}
+.com li::before{content:counter(s);font:600 1.3rem/1.2 Head,sans-serif;color:#9bd0de}
+.com li h3{font-size:1.2rem}.com li p{margin:0}
+.com .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.com .act :is(a,button){display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;margin:0;border:1px solid #ffffff3d;border-radius:8px;background:none;color:#F3F2EE;font:500 15px Barlow,system-ui,sans-serif;text-decoration:none}
+.com .act a:first-child{background:#477D8C;border-color:#6a9dab}.com .act u{text-decoration:none;margin-left:.35em}
+@media(max-width:700px){.com li{grid-template-columns:2rem minmax(0,1fr)}.com li p{grid-column:2}}
+/* body.home is narrower than the screen, so the footer breaks out to both edges */
+body.home footer.end{margin-inline:calc(50% - 50vw)}
+.com h2+p,.com h2+.in-grid{margin-top:18px}

@@ -3,11 +3,10 @@
 .hr4 h1{font:600 clamp(3rem,13vw,4rem)/.96 Head,sans-serif;letter-spacing:-.005em;margin:0 0 16px}
 .hr4 .h4-lead{color:#c2ccd1;font-size:16px;line-height:1.6;max-width:38ch;margin:0 0 22px}
 .hr4 .act{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.hr4 .act a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 15px;border:1px solid #ffffff3d;border-radius:8px;font-size:15px;font-weight:500;color:#F3F2EE;text-decoration:none;transition:background .2s}
+.hr4 .act a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 12px;border:1px solid #ffffff3d;border-radius:8px;font-size:15px;font-weight:500;color:#F3F2EE;text-decoration:none;transition:background .2s}
 .hr4 .act a:hover{background:#ffffff14}
 .hr4 .act a:first-child{background:#477D8C;border-color:#6a9dab}
 .hr4 .act a:first-child:hover{background:#3d6d7b}
-.hr4 .act a:last-child{border-color:transparent;padding-inline:8px;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:5px}
 .hr4 figure{position:relative;margin:0 -16px;height:min(58svh,108vw)}
 .hr4 canvas{position:absolute;inset:0;width:100%;height:calc(100% - 24px);touch-action:pan-y;cursor:grab}
 .hr4 canvas:active{cursor:grabbing}
