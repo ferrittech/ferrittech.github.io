@@ -1,3 +1,7 @@
+# Handoff (1 Jan 2027, v25), awaiting approval
+- Projects: compact full-width rows (no tiles) on library and home. Home library link removed.
+- Footer: three plain columns. Commissions: heading left, plain lists right. Removed old row sizing from hero.css.
+
 # Handoff (1 Jan 2027, v24), awaiting approval
 - New disc logo (assets/ft-disc.svg), header inset equal on top and sides, "Project Guides" renamed "Projects".
 - Library, intro: tiles on the left, text on the right (desktop). Home Projects links to the library.

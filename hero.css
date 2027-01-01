@@ -58,33 +58,33 @@ header nav a{font-size:14px}
 #projects .proj,#projects.proj{grid-template-columns:minmax(0,1fr)!important}
 #projects .pmain{grid-column:1/-1;margin-inline:-4px}
 #projects h2{font-size:clamp(2.2rem,3.4vw,2.8rem);margin:0 0 18px}
-#projects #list>.pt{padding:clamp(20px,2.4vw,32px);border-radius:14px;gap:8px;scale:none;transition:translate .3s ease,border-color .3s,background-color .3s}
-#projects #list>.pt .art{height:clamp(230px,26vw,360px);padding:0 0 12px;transition:scale .45s cubic-bezier(.22,1,.36,1)}
-#projects #list>.pt b{font-size:1.3rem;line-height:1.25;transition:color .25s}
-#projects #list>.pt span{font-size:.93rem;line-height:1.55;max-width:52ch;margin:0;transition:color .25s}
-#projects #list>.pt::after{margin-top:auto}
-#projects #list>.pt:is(:hover,:focus-visible){scale:none;translate:0 -3px;border-color:#86bccb}
-#projects #list>.pt:focus-visible,#projects .sup-tile:focus-visible{outline:2px solid #9bd0de;outline-offset:3px}
-#projects #list>.pt:is(:hover,:focus-visible) .art{scale:1.025}
-#projects #list>.pt:is(:hover,:focus-visible) b{color:#b9e0ea}
-#projects #list>.pt:is(:hover,:focus-visible) span{color:#d5dde0}
-#projects #list>.pt:is(:hover,:focus-visible)::after{width:64px}
+
+
+
+
+
+
+
+
+
+
+
 @media(min-width:700px){
 #projects #list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#projects #list>.pt:is([href*="ipod-5g-7g-shell"],[href="#guides"]){display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:32px}
-#projects #list>.pt:is([href*="ipod-5g-7g-shell"],[href="#guides"]) .art{grid-column:1;grid-row:1/-1;height:clamp(300px,34vw,460px);padding:0}
-#projects #list>.pt:is([href*="ipod-5g-7g-shell"],[href="#guides"])>:not(.art){grid-column:2}
-#projects #list>.pt:is([href*="ipod-5g-7g-shell"],[href="#guides"]) b{grid-row:2;font-size:clamp(1.4rem,2.2vw,1.9rem)}
-#projects #list>.pt:is([href*="ipod-5g-7g-shell"],[href="#guides"]) span{grid-row:3}
-#projects #list>.pt:is([href*="ipod-5g-7g-shell"],[href="#guides"])::after{grid-column:2;grid-row:4;margin-top:8px}
-#projects #list>.pt:last-child:nth-child(even){grid-column:1/-1!important}}
+
+
+
+
+
+
+}
 #projects .sup-tile{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:16px;padding:16px clamp(20px,2.4vw,32px);border:1px solid #ffffff1c;border-radius:14px;background:#080b0eb0;color:#F3F2EE;text-decoration:none;transition:border-color .3s,background-color .3s}
 #projects .sup-tile b{font:600 1.1rem/1.3 Head,sans-serif;text-underline-offset:4px}
 #projects .sup-tile span{font-size:.9rem;color:#a9b4b9}
 #projects .sup-tile:is(:hover,:focus-visible){border-color:#477d8c;background:#14252be0}
 #projects .sup-tile:is(:hover,:focus-visible) b{text-decoration:underline}
 @media(min-width:861px){#projects .pmain{margin-inline:12px}}
-@media(prefers-reduced-motion:reduce){#projects *,#projects #list>.pt::after{transition:none!important}#projects #list>.pt:is(:hover,:focus-visible),#projects #list>.pt:is(:hover,:focus-visible) .art{translate:none;scale:none}}
+@media(prefers-reduced-motion:reduce){#projects *,}
 /* entrance */
 .hr4>div,.hr4 dl,.hr4 figcaption,.hr4 canvas,.hr4 figure img{transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
 .hr4 canvas{transition:opacity .5s ease}

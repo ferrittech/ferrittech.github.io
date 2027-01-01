@@ -419,7 +419,7 @@ def project_page(project: dict) -> str:
 {f'<meta property="og:image" content="{html.escape(project["cover"], quote=True)}">' if project['cover'] else ''}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
-<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=24">
+<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=25">
 </head><body class="project-page">
 <header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Projects</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/ft-disc.svg" alt=""></a></div></header>
 <main class="project-main">
@@ -442,7 +442,8 @@ def card_html(project: dict, href: str) -> str:
     image = (f'<img class="art" src="{html.escape(drawing, quote=True)}" alt="{html.escape(project["title"], quote=True)}" loading="lazy">'
              if drawing else '<div class="art art-empty" aria-hidden="true">Linework coming soon</div>')
     return (f'<a class="pt" href="{html.escape(href, quote=True)}">{image}'
-            f'<b>{html.escape(project["title"])}</b><span>{html.escape(project["description"])}</span></a>')
+            f'<b>{html.escape(project["title"])}</b><span>{html.escape(project["description"])}</span>'
+            f'<em>Guide and {len(project.get("downloads", []))} files</em></a>')
 
 
 def inject_project_cards(index_html: str, projects: list[dict]) -> str:
