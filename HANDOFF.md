@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v28)
+- Removed trimming note from commissions, renamed footer commissions link, added link preview image.
+
 # Handoff (1 Jan 2027, v27), awaiting approval
 - One equal-size project grid on home and Projects page, on a solid band. Footer columns each have their own background.
 - Commissions cut to short text and photos. Put box photos in assets/boxes/ and they appear there.

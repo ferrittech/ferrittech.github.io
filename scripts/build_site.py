@@ -418,6 +418,7 @@ def project_page(project: dict) -> str:
 <meta property="og:title" content="{title} | Ferrit Tech"><meta property="og:description" content="{description[:200]}">
 <meta property="og:url" content="{canonical}">
 {f'<meta property="og:image" content="{html.escape(project["cover"], quote=True)}">' if project['cover'] else ''}
+<meta property="og:image" content="https://ferrittech.github.io/assets/231139fa.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
 <link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=27">
