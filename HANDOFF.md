@@ -1,3 +1,8 @@
+# Handoff (1 Jan 2027, v39), awaiting approval
+- Entrance redone: no skeleton, no hold. Fades in (0.5 s) already sweeping; settles in about 2 s. Tune ROLL, TURN, FAR, RATE in hero.js.
+- Hero and panels align with the header logo on desktop. Larger type, more spacing. hero.css v34, hero.js v34.
+- Headless Chromium only.
+
 # Handoff (1 Jan 2027, v38), awaiting approval
 - Roll starts edge-on (about 74 degrees), 2 s. Hero text fades in with the drawing, or after 1.2 s if the model is slow.
 - One text column width, specs as five aligned rows with no rules, face size spec removed. hero.css v33, hero.js v33.
