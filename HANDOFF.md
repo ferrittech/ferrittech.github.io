@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v31), awaiting approval
+- Hero: 1.4 s speed-ramped entrance, no hold. Text fades in straight away; model preloaded and hero scripts moved ahead of the CDN scripts. hero.js v29, hero.css v26.
+
 # Handoff (1 Jan 2027, v30), awaiting approval
 - Hero: entrance uses the drag-release spring. Hover grow 3%, only over the model. hero.js v28.
 

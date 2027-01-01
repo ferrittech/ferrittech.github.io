@@ -42,14 +42,16 @@ if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
 // entrance: starts turned onto its back and rolls once, the short way, into the home pose
-const Z=new V3(0,0,1),qa=new Q(),HOLD=.15; // brief hold so the start pose shows while the canvas fades in
+const Z=new V3(0,0,1),qa=new Q(),DUR=1.4;
+// speed ramp: eases away from rest, runs quickly through the middle, then takes longer to settle
+const ramp=u=>{const q=1-u;return u*u*u*(20*q*q*q+15*u*q*q+6*u*u*q+u*u*u)};
 const Y=new V3(0,1,0),qs=new Q();let sc=0;
 // scrolling towards the next section turns and rolls the part, and scrolling back undoes it
 const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
 const scrolled=(q,k)=>{q.premultiply(qs.setFromAxisAngle(Y,.9*k));return q.multiply(qs.setFromAxisAngle(Z,.55*k))};
-// k runs from 1 (start pose) to 0 (home) on the same spring as letting go after a drag
-let k=still?0:1,vk=0,hold=HOLD,shown=false;
-const drop=()=>{k=still?0:1;vk=0;hold=HOLD};
+// k runs from 1 (start pose) to 0 (home)
+let k=still?0:1,et=0,shown=false;
+const drop=()=>{k=still?0:1;et=0};
 const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 // extreme points of the mesh: enough to know the bounds of any rotation
 const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
@@ -83,9 +85,9 @@ fig.style.transform=sc?`translateY(${sc*90}px)`:'';
 // never closer than the current angle needs, so the larger hover size cannot clip
 C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion)));c.style.pointerEvents=k>.05?'none':''};
 window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();shown=false;ptr=null;over=false;hov=0;dirty=true;
-const root=document.documentElement;root.classList.add('h4wait')};
+const root=document.documentElement;root.classList.add('h4wait','h4re')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
-if(k&&shown){if(hold>0)hold-=dt;else{vk+=(-20*k-9*vk)*dt;k=Math.max(0,k+vk*dt);if(k<.002)k=vk=0}dirty=true}
+if(k&&shown){et+=dt;k=1-ramp(Math.min(et/DUR,1));dirty=true}
 if(k<.02&&!drag)step(dt);
 if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}

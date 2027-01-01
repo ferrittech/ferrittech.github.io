@@ -87,8 +87,14 @@ header nav a{font-size:14px}
 @media(prefers-reduced-motion:reduce){#projects *,}
 /* entrance */
 .hr4>div,.hr4 dl,.hr4 figcaption,.hr4 canvas,.hr4 figure img{transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1)}
-.hr4 canvas{transition:opacity .5s ease}
-.h4wait .hr4>div,.h4wait .hr4 dl{opacity:0;transform:translateY(16px)}
+.hr4 canvas{transition:opacity .6s ease}
+/* text comes in straight away on load; only the drawing waits for the model */
+@keyframes h4in{from{opacity:0;transform:translateY(16px)}}
+@keyframes h4fade{from{opacity:0}}
+header{animation:h4fade .6s ease backwards}
+.hr4>div{animation:h4in .8s cubic-bezier(.45,0,.2,1) .05s backwards}
+.hr4 dl{animation:h4in .8s cubic-bezier(.45,0,.2,1) .18s backwards}
+.h4re.h4wait .hr4>div,.h4re.h4wait .hr4 dl{opacity:0;transform:translateY(16px)}
 .h4wait .hr4 figcaption,.h4wait .hr4 canvas,.h4wait .hr4 figure img{opacity:0;transition:none}
-@media(prefers-reduced-motion:reduce){.hr4 *{transition:none!important}.h4wait .hr4>div,.h4wait .hr4 dl{transform:none}}
+@media(prefers-reduced-motion:reduce){header,.hr4>div,.hr4 dl{animation:none!important}.hr4 *{transition:none!important}.h4wait .hr4>div,.h4wait .hr4 dl{transform:none}}
 .hr4 img.loop{display:none!important}
