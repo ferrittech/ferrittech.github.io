@@ -87,20 +87,15 @@ header nav a{font-size:14px}
 #projects .sup-tile:is(:hover,:focus-visible) b{text-decoration:underline}
 @media(min-width:861px){#projects .pmain{margin-inline:12px}}
 @media(prefers-reduced-motion:reduce){#projects *,}
-/* entrance: a block per piece while the model loads, then each block wipes away to show its content, on the backplate's 1.4 s ramp */
-.hr4{--ramp:cubic-bezier(.6,0,.25,1)}
-@supports (animation-timing-function:linear(0,1)){.hr4{--ramp:linear(0,0.00223,0.01585,0.04734,0.09888,0.1694,0.2557,0.3529,0.4557,0.5585,0.6562,0.7447,0.8208,0.8826,0.9295,0.9624,0.983,0.9941,0.9987,0.9999,1)}}
-.hr4 .sk{position:relative;width:100%}
-.hr4 :is(.sk,figure)::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;background:linear-gradient(100deg,#ffffff0d 40%,#ffffff22 50%,#ffffff0d 60%) 0 0/300% 100%}
-.h4wait .hr4 :is(.sk>*,canvas){opacity:0}
-.h4wait .hr4 .act a{pointer-events:none}
-.h4wait .hr4 :is(.sk,figure)::after{opacity:1;animation:h4shine 1.4s linear infinite}
+/* entrance: text is in the HTML, so it shows at once; only the drawing waits, in a placeholder the size of its slot */
+.hr4 .sk{width:100%}
+.hr4 figure::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(100deg,#ffffff08 40%,#ffffff14 50%,#ffffff08 60%) 0 0/300% 100%;transition:opacity .6s ease-out,visibility .6s}
+.hr4 canvas{transition:opacity .6s ease-out}
+.h4wait .hr4 canvas{opacity:0;transition:none}
+.h4wait .hr4 figure::after{opacity:1;visibility:visible;transition:none;animation:h4shine 1.4s linear infinite}
 @keyframes h4shine{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes h4in{from{opacity:0}}
-@keyframes h4out{from{opacity:1}}
-/* a plain cross-fade on the backplate's ramp */
-:is(.h4go,.h4re) .hr4 :is(.sk>*,canvas){animation:h4in 1.4s var(--ramp) backwards}
-.h4go .hr4 :is(.sk,figure)::after{animation:h4out 1.4s var(--ramp) backwards}
+.h4re .hr4 canvas{animation:h4in .6s ease-out}
 @media(prefers-reduced-motion:reduce){.hr4 *,.hr4 ::after{animation:none!important;transition:none!important}}
 .hr4 img.loop{display:none!important}
 

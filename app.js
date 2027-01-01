@@ -42,14 +42,15 @@ addEventListener('hashchange',()=>setTimeout(nav));setTimeout(nav);
 const ph=$$('.ph img'),drift=()=>ph.forEach(i=>{const r=i.parentNode.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)i.style.transform=`translateY(${((r.top+r.height/2)/innerHeight-.5)*-r.height*.1}px)`});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('scroll',drift,{passive:true});
 function go(){const h=location.hash.slice(1),g=h.startsWith('g/');if(repos.length&&(h==='guides'||g||(h.startsWith('g-')&&!shown)))guide(g?h.slice(2):repos[0]);const ch=h.startsWith('g-')&&document.getElementById(h),t=v.find(x=>x.dataset.v===(ch||g?'guides':h))||v[0];
-v.forEach(x=>x.classList.toggle('on',x===t));$$('header nav a').forEach(a=>a.classList.toggle('cur',a.hash==='#'+(h==='gallery'?h:t.dataset.v==='guides'?'pick':t.dataset.v)));
+if(!t.classList.contains('on'))t.classList.add('enter');v.forEach(x=>x.classList.toggle('on',x===t));$$('header nav a').forEach(a=>a.classList.toggle('cur',a.hash==='#'+(h==='gallery'?h:t.dataset.v==='guides'?'pick':t.dataset.v)));
 document.documentElement.style.setProperty('--h',head.offsetHeight+'px');
-if(ch)ch.scrollIntoView({behavior:'instant'});else if(document.getElementById(h))document.getElementById(h).scrollIntoView();else scrollTo({top:0,behavior:'instant'});spy();mark();wait()}
+if(ch)ch.scrollIntoView({behavior:'instant'});else if(document.getElementById(h))document.getElementById(h).scrollIntoView({behavior:started?'auto':'instant'});else scrollTo({top:0,behavior:'instant'});spy();mark();wait();started=true}
+let started=false;
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash===location.hash){e.preventDefault();go()}});
 history.scrollRestoration='manual';const seen={};let now=location.hash,back=false;
 addEventListener('popstate',()=>back=true);document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))back=false},true);
 addEventListener('hashchange',e=>{const from=new URL(e.oldURL).hash;go();if(back&&seen[location.hash]!==undefined)scrollTo({top:seen[location.hash],behavior:'instant'});back=false});
-let y=0;addEventListener('scroll',()=>{seen[now]=scrollY;const max=document.documentElement.scrollHeight-innerHeight;$('#bar').style.width=$('[data-v=guides]').classList.contains('on')?(scrollY/max*100)+'%':'0';$('#up').classList.toggle('on',scrollY>innerHeight*1.5)},{passive:true});
+let y=0;addEventListener('scroll',()=>{seen[now]=scrollY;const max=document.documentElement.scrollHeight-innerHeight;$('#bar').style.transform=`scaleX(${$('[data-v=guides]').classList.contains('on')&&max>0?scrollY/max:0})`;$('#up').classList.toggle('on',scrollY>innerHeight*1.5)},{passive:true});
 addEventListener('hashchange',()=>now=location.hash);$('#up').onclick=()=>scrollTo({top:0,behavior:'smooth'});addEventListener('resize',mark);go();track.scrollLeft=pos(1);mark();
 document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const u=b.querySelector('u');try{navigator.clipboard.writeText('ftech').then(()=>{u.textContent='copied';setTimeout(()=>u.textContent='ftech',1500)}).catch(()=>{})}catch(x){}});;
 (()=>{const sh=document.getElementById('sheet'),sc=document.getElementById('scrim'),body=document.getElementById('sh-body'),back=document.getElementById('sh-back');
@@ -76,8 +77,8 @@ c+=vec3(.08,.11,.14)*pow(.5+.5*sin((p.x+p.y)*1.4),7.)*.55;
 gl_FragColor=vec4(c,1.);}`]].forEach(([k,s])=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)});
 gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const R=gl.getUniformLocation(p,'r'),T=gl.getUniformLocation(p,'t');let last=0;
-const draw=ms=>{document.documentElement.style.setProperty('--dpr',devicePixelRatio);const w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(R,w,h);gl.uniform1f(T,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)};
-draw(0);addEventListener('resize',()=>draw(last));
+const draw=ms=>{const w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(R,w,h);gl.uniform1f(T,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)};
+draw(0);cv.classList.add('on');addEventListener('resize',()=>{document.documentElement.style.setProperty('--dpr',devicePixelRatio);draw(last)});
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const loop=ms=>{if(ms-last>32){last=ms;draw(ms)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}})();
 
 // hero hand-off: one quick glide to the next section; all other scrolling is native
@@ -137,6 +138,6 @@ const main=repos[0];
 if(WISE)document.querySelector('.wise').outerHTML=`<a class="wise" href="${WISE}" target="_blank">Contribute through Wise</a>`;
 if(main)document.querySelectorAll('[data-file]').forEach(async li=>{const p=li.dataset.file;if((await fetch(raw(main)+p,{method:'HEAD'}).catch(()=>0)).ok){li.querySelector('span').innerHTML=`<a href="${gh(main)}/blob/${projectMeta[main]?.branch||'HEAD'}/${p}">${li.querySelector('span').textContent}</a>`;li.querySelector('em').remove()}});
 if(PRINTABLES)$('.cx-bar').insertAdjacentHTML('beforeend',`<a href="${PRINTABLES}"><i>Printables</i>ferrit tech</a>`);
-go()}
+if(/^#(guides|g[-\/])/.test(location.hash))go()}
 load();
 

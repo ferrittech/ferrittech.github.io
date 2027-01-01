@@ -1,4 +1,9 @@
 # Handoff (1 Jan 2027, v35), awaiting approval
+# Handoff (1 Jan 2027, v36), awaiting approval
+- Load stability: body.home, --h and view set before first paint; scripts deferred; fonts preloaded; image sizes reserved; no second scroll reset after load.
+- Hero text shows at once; only the drawing has a placeholder. Roll entrance kept. Per-frame style write removed. hero.css v31, hero.js v31, app.js v29, style.css v28.
+- Not tested on real phones, Safari, Firefox or a live build. Project cover images still have no reserved size.
+
 - Hero: plain cross-fade, specs between description and buttons, larger backplate. hero.css v30.
 
 # Handoff (1 Jan 2027, v34), awaiting approval

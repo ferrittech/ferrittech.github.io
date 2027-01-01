@@ -85,7 +85,7 @@ fig.style.transform=sc?`translateY(${sc*90}px)`:'';
 // never closer than the current angle needs, so the larger hover size cannot clip
 C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion)));c.style.pointerEvents=k>.05?'none':''};
 window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;
-const root=document.documentElement;if(!shown||still)return;root.classList.remove('h4go','h4re');void root.offsetWidth;root.classList.add('h4re')};
+const root=document.documentElement;if(!shown||still)return;root.classList.remove('h4re');void root.offsetWidth;root.classList.add('h4re')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if((shown&&!seen)||!fig.clientWidth)return;
 if(k&&shown){if(t0===null)t0=t;k=1-ramp(Math.min((t-t0)/1000/DUR,1));dirty=true} // clock time, so it stays in step with the text
 if(k<.02&&!drag)step(dt);
@@ -93,7 +93,7 @@ if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
-if(!shown){shown=true;requestAnimationFrame(()=>{const l=document.documentElement.classList;l.remove('h4wait');l.add('h4go')})}});
+if(!shown){shown=true;requestAnimationFrame(()=>{const l=document.documentElement.classList;l.remove('h4wait')})}});
 }catch(e){console.error(e);h4fail()}})();
 
 // returning to Home: top of the page, entrance again
