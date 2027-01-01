@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v30), awaiting approval
+- Hero: entrance uses the drag-release spring. Hover grow 3%, only over the model. hero.js v28.
+
 # Handoff (1 Jan 2027, v29), awaiting approval
 - Hero entrance: starts turned onto its back, rolls the short way into the idle pose, 1.6 s, quintic ease. Mouse hover grows the model 6%. hero.js v27.
 
