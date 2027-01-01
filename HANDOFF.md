@@ -1,3 +1,7 @@
+# Handoff (1 Jan 2027, v40), awaiting approval
+- Roll back to 90% of the original. Full-area skeleton restored, dissolving as the sweep starts. Content inset further from the header edges; more line and block spacing. hero.css v35, hero.js v35.
+- Headless Chromium only.
+
 # Handoff (1 Jan 2027, v39), awaiting approval
 - Entrance redone: no skeleton, no hold. Fades in (0.5 s) already sweeping; settles in about 2 s. Tune ROLL, TURN, FAR, RATE in hero.js.
 - Hero and panels align with the header logo on desktop. Larger type, more spacing. hero.css v34, hero.js v34.

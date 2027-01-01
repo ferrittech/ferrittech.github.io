@@ -44,9 +44,9 @@ vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
 // entrance: one continuous sweep into the home pose, already under way as it fades in
 const Z=new V3(0,0,1),qa=new Q();
 // part of the roll, a little turn and a little distance, all unwound together
-const ROLL=.24,TURN=.35,FAR=.07,RATE=3.6;
+const ROLL=.9,TURN=0,FAR=.05,RATE=3;
 // critically damped: picks up quickly, then a long soft landing
-const left=s=>s>2.4?0:(1+RATE*s)*Math.exp(-RATE*s);
+const left=s=>s>2.8?0:(1+RATE*s)*Math.exp(-RATE*s);
 const Y=new V3(0,1,0),qs=new Q();let sc=0;
 // scrolling towards the next section turns and rolls the part, and scrolling back undoes it
 const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
