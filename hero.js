@@ -52,7 +52,7 @@ const Y=new V3(0,1,0),qs=new Q();let sc=0;
 const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
 const scrolled=(q,k)=>{q.premultiply(qs.setFromAxisAngle(Y,.9*k));return q.multiply(qs.setFromAxisAngle(Z,.55*k))};
 // k runs from 1 (start pose) to 0 (home)
-let k=still?0:1,t0=null,shown=false;
+let k=still?0:1,t0=null,shown=false,go=false;
 const drop=()=>{k=still?0:1;t0=null};
 const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 // extreme points of the mesh: enough to know the bounds of any rotation
@@ -89,13 +89,13 @@ C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion))*(1+FAR*k));c.s
 window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;sc=0;
 const root=document.documentElement;if(!shown||still)return;root.classList.remove('h4re');void root.offsetWidth;root.classList.add('h4re')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if((shown&&!seen)||!fig.clientWidth)return;
-if(k&&shown){if(t0===null)t0=t;k=left((t-t0)/1000);dirty=true} // clock time, so it stays in step with the text
+if(k&&go){if(t0===null)t0=t;k=left((t-t0)/1000);dirty=true} // clock time, so it stays in step with the text
 if(k<.02&&!drag)step(dt);
 if(!shown)sc=still?0:scrollT();else if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
-if(!shown){shown=true;requestAnimationFrame(()=>{const l=document.documentElement.classList;l.remove('h4wait','h4hide')})}});
+if(!shown){shown=true;setTimeout(()=>{go=true;document.documentElement.classList.remove('h4wait')},Math.max(30,700-performance.now()))}});
 }catch(e){console.error(e);h4fail()}})();
 
 // returning to Home: top of the page, entrance again

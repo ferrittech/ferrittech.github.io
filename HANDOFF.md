@@ -1,3 +1,7 @@
+# Handoff (2 Jan 2027, v41), awaiting approval
+- Max width 1600px. Placeholders on header, hero text, buttons, drawing and intro, dissolving top to bottom. Specs tighter, more space between blocks. Text no longer waits past 2.5 s for the model. hero.css v36, hero.js v36.
+- Headless Chromium only.
+
 # Handoff (1 Jan 2027, v40), awaiting approval
 - Roll back to 90% of the original. Full-area skeleton restored, dissolving as the sweep starts. Content inset further from the header edges; more line and block spacing. hero.css v35, hero.js v35.
 - Headless Chromium only.
