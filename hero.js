@@ -34,7 +34,7 @@ c.onpointermove=ev=>{if(!drag)return;turn((ev.clientX-drag[0])*.008,(ev.clientY-
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
 c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(k){ev.preventDefault();ev.stopPropagation();turn(...k)}};
 new ResizeObserver(()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();frame();dirty=true;}).observe(c);
-new IntersectionObserver(en=>seen=en[0].isIntersecting).observe(c);
+let away=false;new IntersectionObserver(en=>{seen=en[0].isIntersecting;if(!seen)away=true;else if(away&&en[0].intersectionRatio>.35){away=false;if(!still){et=0;halt();yaw=Y0;pit=P0;dirty=true}}},{threshold:[0,.35]}).observe(c);
 // critically damped spring home (shortest way round), then a sway that fades in
 const SWAY=.16;
 const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+SWAY*env*Math.sin(phase)),Math.cos(yaw-Y0+SWAY*env*Math.sin(phase))),ep=pit-P0;
@@ -42,7 +42,12 @@ if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
 // entrance: a roll about the backplate's own long axis (model Z, through its fixed centre)
-const Z=new V3(0,0,1),qa=new Q(),DUR=1.6,ROLL=.6;let et=still?DUR:0,shown=false;
+const Z=new V3(0,0,1),qa=new Q(),DUR=2.6,ROLL=Math.PI*2; // one full turn over on the way in
+const Y=new V3(0,1,0),qs=new Q();let sc=0;
+// scrolling towards the next section turns and rolls the part, and scrolling back undoes it
+const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
+const scrolled=(q,k)=>{q.premultiply(qs.setFromAxisAngle(Y,.9*k));return q.multiply(qs.setFromAxisAngle(Z,.55*k))};
+let et=still?DUR:0,shown=false;
 const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 // extreme points of the mesh: enough to know the bounds of any rotation
 const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
@@ -55,15 +60,19 @@ const rolled=(q,k)=>q.multiply(qa.setFromAxisAngle(Z,ROLL*k));
 let base=9;
 // one fixed distance per canvas size, fitted to every reachable angle: all yaw, the full tilt range and the entrance roll
 function frame(){const q=new Q();base=0;for(let y=0;y<72;y++)for(let p=0;p<=21;p++)base=Math.max(base,need(qOf(y*5*rad,LO+(HI-LO)*p/21,q)));
-for(let k=0;k<=1;k+=.1)base=Math.max(base,need(rolled(qOf(Y0,P0,q),k)))}
+for(let k=0;k<=1;k+=.02)base=Math.max(base,need(rolled(qOf(Y0,P0,q),k)));
+for(let k=0;k<=1;k+=.05)base=Math.max(base,need(scrolled(qOf(Y0,P0,q),k)))}
 const pose=()=>{qOf(yaw,pit,M.quaternion);
 // released from rest: speeds up, then eases into place with no bounce
-if(et<DUR){const p=Math.min(et/DUR,1),e=p*p*p*(20-45*p+36*p*p-10*p*p*p);rolled(M.quaternion,1-e)}
+if(et<DUR){const p=Math.min(et/DUR,1),e=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;rolled(M.quaternion,1-e)}
+if(sc)scrolled(M.quaternion,sc);
+fig.style.transform=sc?`translateY(${sc*90}px)`:'';
 C.position.set(0,0,base);c.style.pointerEvents=et<DUR?'none':''};
 window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;et=still?DUR:0;shown=false;dirty=true;
 const root=document.documentElement;root.classList.add('h4wait')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
 if(et<DUR){if(shown){et+=dt;dirty=true}}else if(!drag)step(dt);
+if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
 if(!shown){shown=true;requestAnimationFrame(()=>document.documentElement.classList.remove('h4wait'))}});
 }catch(e){console.error(e);h4fail()}})();

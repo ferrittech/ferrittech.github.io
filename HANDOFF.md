@@ -1,3 +1,11 @@
+# Handoff (1 Jan 2027, v27), awaiting approval
+- One equal-size project grid on home and Projects page, on a solid band. Footer columns each have their own background.
+- Commissions cut to short text and photos. Put box photos in assets/boxes/ and they appear there.
+
+# Handoff (1 Jan 2027, v26), awaiting approval
+- Hero: full 360 degree turn on load and return; turns and rolls with scroll; slower eased glide; row hover motion.
+- Reduced motion turns the new movement off. Not tested on a real phone.
+
 # Handoff (1 Jan 2027, v25), awaiting approval
 - Projects: compact full-width rows (no tiles) on library and home. Home library link removed.
 - Footer: three plain columns. Commissions: heading left, plain lists right. Removed old row sizing from hero.css.

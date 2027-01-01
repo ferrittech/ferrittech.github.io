@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import bleach
+from urllib.parse import quote
 import yaml
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
@@ -419,7 +420,7 @@ def project_page(project: dict) -> str:
 {f'<meta property="og:image" content="{html.escape(project["cover"], quote=True)}">' if project['cover'] else ''}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
-<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=25">
+<link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css?v=27">
 </head><body class="project-page">
 <header><div class="wrap"><a class="logo" href="/"><img class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Projects</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img class="em" src="/assets/ft-disc.svg" alt=""></a></div></header>
 <main class="project-main">
@@ -483,6 +484,13 @@ def main() -> int:
         shutil.rmtree(output)
     shutil.copytree(source, output, ignore=shutil.ignore_patterns(".git", ".github", "scripts", "tests", "dist", "__pycache__", ".pytest_cache"))
     (output / "projects").mkdir(parents=True, exist_ok=True)
+
+    # Any photo dropped into assets/boxes/ is shown on the commissions page.
+    com = output / "commissions" / "index.html"
+    if com.exists():
+        shots = "".join(f'<figure><img src="../assets/boxes/{quote(p.name)}" alt="Build packed in its shipping box" loading="lazy"></figure>'
+                        for p in sorted((output / "assets" / "boxes").glob("*")) if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
+        com.write_text(com.read_text(encoding="utf-8").replace("<!--boxes-->", shots), encoding="utf-8")
 
     if args.fixture_dir:
         repo_infos = []

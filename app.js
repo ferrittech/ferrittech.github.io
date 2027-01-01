@@ -84,8 +84,8 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const loop=ms=>{if(ms
 (()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)');let busy=false,tail=0,start=null;
 const marks=()=>{const p=$$('.page');if(!$('[data-v=home]').classList.contains('on')||$('#sheet').classList.contains('open')||calm.matches||p.length<2)return null;
 const h=head.offsetHeight,next=p[1].getBoundingClientRect().top+scrollY-h;return next<=innerHeight+8?next:null}; // hero taller than the screen: never skip it
-function glide(to){busy=true;const from=scrollY,t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/380);
-scrollTo({top:from+(to-from)*(1-Math.pow(1-k,3)),behavior:'instant'});if(k<1)requestAnimationFrame(tick);else busy=false};requestAnimationFrame(tick)}
+function glide(to){busy=true;const from=scrollY,t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/720);
+scrollTo({top:from+(to-from)*(k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2),behavior:'instant'});if(k<1)requestAnimationFrame(tick);else busy=false};requestAnimationFrame(tick)}
 function step(d,e){const next=marks();if(next===null)return;
 if(busy||d>0&&performance.now()<tail){e.preventDefault();if(e.type==='wheel')tail=performance.now()+90;return}
 if(d>0&&scrollY<next-4){e.preventDefault();tail=performance.now()+90;glide(next)}
