@@ -41,8 +41,8 @@ const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+SWAY*env*Math.sin(phase)),Ma
 if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
-// entrance: starts part-turned towards its back and rolls once, the short way, into the home pose
-const Z=new V3(0,0,1),qa=new Q(),DUR=1.8,HOLD=.55,K0=.22; // a 30 degree settle, which waits for the crossfade
+// entrance: starts edge-on and rolls once, the short way, into the home pose
+const Z=new V3(0,0,1),qa=new Q(),DUR=2,HOLD=.55,K0=.54; // starts edge-on (only the side showing), and waits for the crossfade
 // speed ramp: eases away from rest, runs quickly through the middle, then takes longer to settle
 const ramp=u=>{const q=1-u;return u*u*u*(20*q*q*q+15*u*q*q+6*u*u*q+u*u*u)};
 const Y=new V3(0,1,0),qs=new Q();let sc=0;
@@ -93,7 +93,7 @@ if(!still&&t0!==null&&t-t0>HOLD*1000){const to=scrollT(),d=to-sc;if(Math.abs(d)>
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
-if(!shown){shown=true;requestAnimationFrame(()=>{const l=document.documentElement.classList;l.remove('h4wait')})}});
+if(!shown){shown=true;requestAnimationFrame(()=>{const l=document.documentElement.classList;l.remove('h4wait','h4hide')})}});
 }catch(e){console.error(e);h4fail()}})();
 
 // returning to Home: top of the page, entrance again

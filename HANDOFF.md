@@ -1,3 +1,8 @@
+# Handoff (1 Jan 2027, v38), awaiting approval
+- Roll starts edge-on (about 74 degrees), 2 s. Hero text fades in with the drawing, or after 1.2 s if the model is slow.
+- One text column width, specs as five aligned rows with no rules, face size spec removed. hero.css v33, hero.js v33.
+- Headless Chromium only.
+
 # Handoff (1 Jan 2027, v37), awaiting approval
 - Hero loading: skeleton is now the backplate's outline (regenerate it if the model, home pose or K0 changes). 0.7 s crossfade, then a 30 degree settle (0.55 s hold, 1.8 s). Scroll rotation waits for the fade. Shimmer no longer jumps. hero.css v32, hero.js v32.
 - Checked in headless Chromium only, not on real phones, Safari or Firefox.
