@@ -1,3 +1,7 @@
+# Handoff (2 Jan 2027, v45), awaiting approval
+- Darker tiles and header. Arrow keys eased per frame. Footer restyled on a full black bar.
+- Headless Chromium only.
+
 # Handoff (2 Jan 2027, v44), awaiting approval
 - Backplate drags only from the linework. Project tiles (home, Projects view) and project pages use the home surfaces and background; taller tiles with hover.
 - Headless Chromium only.

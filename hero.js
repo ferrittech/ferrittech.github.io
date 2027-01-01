@@ -32,7 +32,12 @@ const turn=(dx,dy)=>{yaw+=dx;pit=tilt(pit,dy);halt();dirty=true};
 c.onpointerdown=ev=>{ptr=[ev.clientX,ev.clientY];const on=hit();if(ev.pointerType!=='mouse')ptr=null;if(!on)return;over=true;c.style.cursor='grabbing';drag=[ev.clientX,ev.clientY];halt();c.setPointerCapture(ev.pointerId)};
 c.onpointermove=ev=>{if(!drag)return;turn((ev.clientX-drag[0])*.008,(ev.clientY-drag[1])*.008);drag=[ev.clientX,ev.clientY]};
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>{if(drag){drag=null;moved=true}};
-c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(k){ev.preventDefault();ev.stopPropagation();turn(...k)}};
+const held=new Set();let kx=0,ky=0;
+c.onkeydown=ev=>{if(!/^Arrow/.test(ev.key))return;ev.preventDefault();ev.stopPropagation();held.add(ev.key)};
+c.onkeyup=ev=>held.delete(ev.key);c.onblur=()=>held.clear();
+const keys=dt=>{const a=k=>held.has('Arrow'+k)?1:0,e=1-Math.exp(-dt*8);kx+=((a('Right')-a('Left'))*1.8-kx)*e;ky+=((a('Down')-a('Up'))*1.6-ky)*e;
+if(!held.size&&Math.abs(kx)+Math.abs(ky)<.02){kx=ky=0;return false}
+yaw+=kx*dt;pit=tilt(pit,ky*dt);vy=vp=env=phase=0;dirty=true;return true};
 new ResizeObserver(()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();frame();dirty=true;}).observe(c);
 new IntersectionObserver(en=>{seen=en[0].isIntersecting}).observe(c);
 // critically damped spring home (shortest way round), then a sway that fades in
@@ -86,11 +91,11 @@ if(sc)scrolled(M.quaternion,sc);
 fig.style.transform=sc?`translateY(${sc*90}px)`:'';
 // never closer than the current angle needs, so the larger hover size cannot clip
 C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion))*(1+FAR*k));c.style.pointerEvents=k>.05?'none':''};
-window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;sc=0;
+window.heroReplay=()=>{held.clear();kx=ky=0;yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;sc=0;
 const root=document.documentElement;if(!shown||still)return;root.classList.remove('h4re');void root.offsetWidth;root.classList.add('h4re')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if((shown&&!seen)||!fig.clientWidth)return;
 if(k&&go){if(t0===null)t0=t;k=left((t-t0)/1000);dirty=true} // clock time, so it stays in step with the text
-if(k<.02&&!drag)step(dt);
+if(k<.02&&!drag&&!keys(dt))step(dt);
 if(!shown)sc=still?0:scrollT();else if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?drag?'grabbing':'grab':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
