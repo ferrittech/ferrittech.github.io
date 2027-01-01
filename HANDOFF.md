@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v29), awaiting approval
+- Hero entrance: starts turned onto its back, rolls the short way into the idle pose, 1.6 s, quintic ease. Mouse hover grows the model 6%. hero.js v27.
+
 # Handoff (1 Jan 2027, v28)
 - Removed trimming note from commissions, renamed footer commissions link, added link preview image.
 

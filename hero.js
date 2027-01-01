@@ -41,8 +41,8 @@ const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+SWAY*env*Math.sin(phase)),Ma
 if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
-// entrance: a roll about the backplate's own long axis (model Z, through its fixed centre)
-const Z=new V3(0,0,1),qa=new Q(),DUR=2.6,ROLL=Math.PI*2; // one full turn over on the way in
+// entrance: starts turned onto its back and rolls once, the short way, into the home pose
+const Z=new V3(0,0,1),qa=new Q(),DUR=1.6;
 const Y=new V3(0,1,0),qs=new Q();let sc=0;
 // scrolling towards the next section turns and rolls the part, and scrolling back undoes it
 const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
@@ -53,26 +53,35 @@ const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
 for(let j=0;j<V.length;j+=3){const d=V[j]*dx+V[j+1]*dy+V[j+2]*zz;if(d>best){best=d;at=j}}if(!seen.has(at)){seen.add(at);hull.push(new V3(V[at],V[at+1],V[at+2]))}}}
 const tmp=new V3();
+const D0=qOf(Y0,P0,new Q()).invert().multiply(new Q(.02367,.26393,-.89066,-.36946));if(D0.w<0)D0.set(-D0.x,-D0.y,-D0.z,-D0.w);
+const ANG=2*Math.acos(D0.w),AX=new V3(D0.x,D0.y,D0.z).normalize();
+// hovering with a mouse brings the part slightly closer, so it reads as something you can grab
+const GROW=.06;let over=false,hov=0;
+c.onpointerenter=ev=>{if(ev.pointerType==='mouse'){over=true;dirty=true}};
+c.onpointerleave=()=>{over=false;dirty=true};
 const need=q=>{const tv=Math.tan(C.fov*Math.PI/360),th=tv*C.aspect;let d=0;for(const v of hull){tmp.copy(v).applyQuaternion(q);
 d=Math.max(d,(Math.abs(tmp.x+M.position.x))/th+tmp.z,(Math.abs(tmp.y+M.position.y))/tv+tmp.z)}return d*1.035};
-// post-multiplied, so it turns in model space: positive angles raise the front and the nearest long edge
-const rolled=(q,k)=>q.multiply(qa.setFromAxisAngle(Z,ROLL*k));
+// post-multiplied, so it turns in model space; k=1 is the start pose, k=0 the home pose
+const rolled=(q,k)=>q.multiply(qa.setFromAxisAngle(AX,ANG*k));
 let base=9;
 // one fixed distance per canvas size, fitted to every reachable angle: all yaw, the full tilt range and the entrance roll
 function frame(){const q=new Q();base=0;for(let y=0;y<72;y++)for(let p=0;p<=21;p++)base=Math.max(base,need(qOf(y*5*rad,LO+(HI-LO)*p/21,q)));
+for(let k=0;k<=1;k+=.02)base=Math.max(base,need(qOf(Y0,P0,q).multiply(qa.setFromAxisAngle(Z,Math.PI*2*k)))); // keeps the home size as it was
 for(let k=0;k<=1;k+=.02)base=Math.max(base,need(rolled(qOf(Y0,P0,q),k)));
 for(let k=0;k<=1;k+=.05)base=Math.max(base,need(scrolled(qOf(Y0,P0,q),k)))}
 const pose=()=>{qOf(yaw,pit,M.quaternion);
-// released from rest: speeds up, then eases into place with no bounce
-if(et<DUR){const p=Math.min(et/DUR,1),e=p<.5?4*p*p*p:1-Math.pow(2-2*p,3)/2;rolled(M.quaternion,1-e)}
+// quintic ease: starts and stops with no jolt, no bounce
+if(et<DUR){const p=Math.min(et/DUR,1),e=p*p*p*(p*(6*p-15)+10);rolled(M.quaternion,1-e)}
 if(sc)scrolled(M.quaternion,sc);
 fig.style.transform=sc?`translateY(${sc*90}px)`:'';
-C.position.set(0,0,base);c.style.pointerEvents=et<DUR?'none':''};
-window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;et=still?DUR:0;shown=false;dirty=true;
+// never closer than the current angle needs, so the larger hover size cannot clip
+C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion)));c.style.pointerEvents=et<DUR?'none':''};
+window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;et=still?DUR:0;shown=false;over=false;hov=0;dirty=true;
 const root=document.documentElement;root.classList.add('h4wait')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
 if(et<DUR){if(shown){et+=dt;dirty=true}}else if(!drag)step(dt);
 if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
+const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
 if(!shown){shown=true;requestAnimationFrame(()=>document.documentElement.classList.remove('h4wait'))}});
 }catch(e){console.error(e);h4fail()}})();
