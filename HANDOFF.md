@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v34), awaiting approval
+- Home: 12 column hero grid, next section shows below, footnote folded into lead and specs, skeletons wipe into content, more blue, sharp grain. hero.css v29, app.js v28.
+
 # Handoff (1 Jan 2027, v33), awaiting approval
 - Hero: large block skeletons (title, description, three buttons, specs, drawing). Background darker, blue weaker. hero.css v28, app.js v27.
 

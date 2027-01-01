@@ -67,16 +67,16 @@ addEventListener('hashchange',()=>{if(location.hash==='#guides'&&gy)scrollTo({to
 // background: blue-grey flow, drawn small so it stays light in every browser
 (()=>{const cv=$('#bg'),gl=cv.getContext('webgl',{antialias:false,powerPreference:'low-power'});if(!gl)return;
 const p=gl.createProgram();[[35633,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'],[35632,`precision mediump float;uniform vec2 r;uniform float t;
-void main(){vec2 p=gl_FragCoord.xy/r.y*2.;
+void main(){vec2 p=gl_FragCoord.xy/r.y*2.8;
 for(float i=1.;i<4.;i++)p+=.55/i*vec2(sin(p.y*i*1.3+t*.45+i),cos(p.x*i*1.1-t*.38+i*2.));
 float a=.5+.5*sin(p.x*1.2+t*.2),b=.5+.5*sin(p.y*1.5-t*.27);
-vec3 c=mix(vec3(.010,.014,.019),vec3(.045,.080,.112),smoothstep(.25,.95,a));
-c=mix(c,vec3(.11,.20,.235),.75*pow(b,3.)*a);
+vec3 c=mix(vec3(.010,.014,.019),vec3(.060,.120,.170),smoothstep(.10,.85,a));
+c=mix(c,vec3(.13,.26,.31),.8*pow(b,1.5)*(.35+.65*a));
 c+=vec3(.08,.11,.14)*pow(.5+.5*sin((p.x+p.y)*1.4),7.)*.55;
 gl_FragColor=vec4(c,1.);}`]].forEach(([k,s])=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);gl.attachShader(p,o)});
 gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const R=gl.getUniformLocation(p,'r'),T=gl.getUniformLocation(p,'t');let last=0;
-const draw=ms=>{const w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(R,w,h);gl.uniform1f(T,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)};
+const draw=ms=>{document.documentElement.style.setProperty('--dpr',devicePixelRatio);const w=Math.ceil(innerWidth/4),h=Math.ceil(innerHeight/4);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(R,w,h);gl.uniform1f(T,ms/1000);gl.drawArrays(gl.TRIANGLES,0,3)};
 draw(0);addEventListener('resize',()=>draw(last));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const loop=ms=>{if(ms-last>32){last=ms;draw(ms)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}})();
 
