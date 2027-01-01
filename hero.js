@@ -41,17 +41,17 @@ const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+SWAY*env*Math.sin(phase)),Ma
 if(!still&&Math.hypot(ey,ep)<.05){env=Math.min(1,env+dt/3);phase+=dt*env*.45}
 if(!env&&Math.abs(ey)+Math.abs(ep)+Math.abs(vy)+Math.abs(vp)<1e-4)return;
 vy+=(-20*ey-9*vy)*dt;vp+=(-20*ep-9*vp)*dt;yaw+=vy*dt;pit+=vp*dt;dirty=true};
-// entrance: starts turned onto its back and rolls once, the short way, into the home pose
-const Z=new V3(0,0,1),qa=new Q(),DUR=1.4;
+// entrance: starts part-turned towards its back and rolls once, the short way, into the home pose
+const Z=new V3(0,0,1),qa=new Q(),DUR=1.8,HOLD=.55,K0=.22; // a 30 degree settle, which waits for the crossfade
 // speed ramp: eases away from rest, runs quickly through the middle, then takes longer to settle
 const ramp=u=>{const q=1-u;return u*u*u*(20*q*q*q+15*u*q*q+6*u*u*q+u*u*u)};
 const Y=new V3(0,1,0),qs=new Q();let sc=0;
 // scrolling towards the next section turns and rolls the part, and scrolling back undoes it
 const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
 const scrolled=(q,k)=>{q.premultiply(qs.setFromAxisAngle(Y,.9*k));return q.multiply(qs.setFromAxisAngle(Z,.55*k))};
-// k runs from 1 (start pose) to 0 (home)
-let k=still?0:1,t0=null,shown=false;
-const drop=()=>{k=still?0:1;t0=null};
+// k runs from K0 (start pose; 1 would be the full roll) to 0 (home)
+let k=still?0:K0,t0=null,shown=false;
+const drop=()=>{k=still?0:K0;t0=null};
 const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 // extreme points of the mesh: enough to know the bounds of any rotation
 const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
@@ -84,12 +84,12 @@ if(sc)scrolled(M.quaternion,sc);
 fig.style.transform=sc?`translateY(${sc*90}px)`:'';
 // never closer than the current angle needs, so the larger hover size cannot clip
 C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion)));c.style.pointerEvents=k>.05?'none':''};
-window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;
+window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;sc=0;
 const root=document.documentElement;if(!shown||still)return;root.classList.remove('h4re');void root.offsetWidth;root.classList.add('h4re')};
 R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if((shown&&!seen)||!fig.clientWidth)return;
-if(k&&shown){if(t0===null)t0=t;k=1-ramp(Math.min((t-t0)/1000/DUR,1));dirty=true} // clock time, so it stays in step with the text
+if(k&&shown){if(t0===null)t0=t;k=K0*(1-ramp(Math.max(0,Math.min(((t-t0)/1000-HOLD)/DUR,1))));dirty=true} // clock time, so it stays in step with the text
 if(k<.02&&!drag)step(dt);
-if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
+if(!still&&t0!==null&&t-t0>HOLD*1000){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);

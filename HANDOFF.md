@@ -1,3 +1,7 @@
+# Handoff (1 Jan 2027, v37), awaiting approval
+- Hero loading: skeleton is now the backplate's outline (regenerate it if the model, home pose or K0 changes). 0.7 s crossfade, then a 30 degree settle (0.55 s hold, 1.8 s). Scroll rotation waits for the fade. Shimmer no longer jumps. hero.css v32, hero.js v32.
+- Checked in headless Chromium only, not on real phones, Safari or Firefox.
+
 # Handoff (1 Jan 2027, v35), awaiting approval
 # Handoff (1 Jan 2027, v36), awaiting approval
 - Load stability: body.home, --h and view set before first paint; scripts deferred; fonts preloaded; image sizes reserved; no second scroll reset after load.
