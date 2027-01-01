@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v35), awaiting approval
+- Hero: plain cross-fade, specs between description and buttons, larger backplate. hero.css v30.
+
 # Handoff (1 Jan 2027, v34), awaiting approval
 - Home: 12 column hero grid, next section shows below, footnote folded into lead and specs, skeletons wipe into content, more blue, sharp grain. hero.css v29, app.js v28.
 
