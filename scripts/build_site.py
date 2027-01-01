@@ -421,7 +421,7 @@ def project_page(project: dict) -> str:
 <meta property="og:image" content="https://ferrittech.github.io/assets/231139fa.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
-<link rel="icon" href="/assets/icon.svg"><link rel="preload" href="/assets/barlow-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=28">
+<link rel="icon" href="/assets/icon.svg"><link rel="preload" href="/assets/barlow-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=29">
 </head><body class="project-page">
 <header><div class="wrap"><a class="logo" href="/"><img width="520" height="114" class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Projects</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img width="40" height="40" class="em" src="/assets/ft-disc.svg" alt=""></a></div></header>
 <main class="project-main">

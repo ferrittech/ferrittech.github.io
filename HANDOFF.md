@@ -1,3 +1,11 @@
+# Handoff (2 Jan 2027, v43), awaiting approval
+- Header contents back to normal. Hero text and drawing inset from the panel edges. Width unchanged.
+- Headless Chromium only.
+
+# Handoff (2 Jan 2027, v42), awaiting approval
+- Fluid width (side margin 4.5vw, cap 2200px). Header full width again, even border, contents inset past the page edge. Header and intro placeholders match the hero ones.
+- Headless Chromium only.
+
 # Handoff (2 Jan 2027, v41), awaiting approval
 - Max width 1600px. Placeholders on header, hero text, buttons, drawing and intro, dissolving top to bottom. Specs tighter, more space between blocks. Text no longer waits past 2.5 s for the model. hero.css v36, hero.js v36.
 - Headless Chromium only.
