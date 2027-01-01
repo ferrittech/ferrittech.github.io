@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v32), awaiting approval
+- Hero: skeletons while loading, text and backplate share one 1.4 s ramp, scrolling back no longer replays the entrance. hero.js v30, hero.css v27.
+
 # Handoff (1 Jan 2027, v31), awaiting approval
 - Hero: 1.4 s speed-ramped entrance, no hold. Text fades in straight away; model preloaded and hero scripts moved ahead of the CDN scripts. hero.js v29, hero.css v26.
 

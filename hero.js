@@ -34,7 +34,7 @@ c.onpointermove=ev=>{if(!drag)return;turn((ev.clientX-drag[0])*.008,(ev.clientY-
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
 c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(k){ev.preventDefault();ev.stopPropagation();turn(...k)}};
 new ResizeObserver(()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();frame();dirty=true;}).observe(c);
-let away=false;new IntersectionObserver(en=>{seen=en[0].isIntersecting;if(!seen)away=true;else if(away&&en[0].intersectionRatio>.35){away=false;if(!still){drop();halt();yaw=Y0;pit=P0;dirty=true}}},{threshold:[0,.35]}).observe(c);
+new IntersectionObserver(en=>{seen=en[0].isIntersecting}).observe(c);
 // critically damped spring home (shortest way round), then a sway that fades in
 const SWAY=.16;
 const step=dt=>{const ey=Math.atan2(Math.sin(yaw-Y0+SWAY*env*Math.sin(phase)),Math.cos(yaw-Y0+SWAY*env*Math.sin(phase))),ep=pit-P0;
@@ -50,8 +50,8 @@ const Y=new V3(0,1,0),qs=new Q();let sc=0;
 const scrollT=()=>Math.min(1,Math.max(0,scrollY/(innerHeight*.85)));
 const scrolled=(q,k)=>{q.premultiply(qs.setFromAxisAngle(Y,.9*k));return q.multiply(qs.setFromAxisAngle(Z,.55*k))};
 // k runs from 1 (start pose) to 0 (home)
-let k=still?0:1,et=0,shown=false;
-const drop=()=>{k=still?0:1;et=0};
+let k=still?0:1,t0=null,shown=false;
+const drop=()=>{k=still?0:1;t0=null};
 const qOf=(y,p,out)=>out.setFromEuler(eu.set(p,y,LEAN)).multiply(B);
 // extreme points of the mesh: enough to know the bounds of any rotation
 const hull=[];{const seen=new Set();for(let k=0;k<200;k++){const zz=1-(k+.5)/100,rr=Math.sqrt(1-zz*zz),dx=Math.cos(k*2.39996)*rr,dy=Math.sin(k*2.39996)*rr;let best=-1e9,at=0;
@@ -84,16 +84,16 @@ if(sc)scrolled(M.quaternion,sc);
 fig.style.transform=sc?`translateY(${sc*90}px)`:'';
 // never closer than the current angle needs, so the larger hover size cannot clip
 C.position.set(0,0,Math.max(base/(1+GROW*hov),need(M.quaternion)));c.style.pointerEvents=k>.05?'none':''};
-window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();shown=false;ptr=null;over=false;hov=0;dirty=true;
-const root=document.documentElement;root.classList.add('h4wait','h4re')};
-R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if(!seen||!fig.clientWidth)return;
-if(k&&shown){et+=dt;k=1-ramp(Math.min(et/DUR,1));dirty=true}
+window.heroReplay=()=>{yaw=Y0;pit=P0;halt();drag=null;drop();ptr=null;over=false;hov=0;dirty=true;
+const root=document.documentElement;if(!shown||still)return;root.classList.remove('h4go','h4re');void root.offsetWidth;root.classList.add('h4re')};
+R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4dead){R.setAnimationLoop(null);return}if((shown&&!seen)||!fig.clientWidth)return;
+if(k&&shown){if(t0===null)t0=t;k=1-ramp(Math.min((t-t0)/1000/DUR,1));dirty=true} // clock time, so it stays in step with the text
 if(k<.02&&!drag)step(dt);
 if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
 if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
-if(!shown){shown=true;requestAnimationFrame(()=>document.documentElement.classList.remove('h4wait'))}});
+if(!shown){shown=true;requestAnimationFrame(()=>{const l=document.documentElement.classList;l.remove('h4wait');l.add('h4go')})}});
 }catch(e){console.error(e);h4fail()}})();
 
 // returning to Home: top of the page, entrance again
