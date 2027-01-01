@@ -1,3 +1,6 @@
+# Handoff (1 Jan 2027, v33), awaiting approval
+- Hero: large block skeletons (title, description, three buttons, specs, drawing). Background darker, blue weaker. hero.css v28, app.js v27.
+
 # Handoff (1 Jan 2027, v32), awaiting approval
 - Hero: skeletons while loading, text and backplate share one 1.4 s ramp, scrolling back no longer replays the entrance. hero.js v30, hero.css v27.
 
