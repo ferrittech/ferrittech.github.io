@@ -1,3 +1,7 @@
+# Handoff (2 Jan 2027, v44), awaiting approval
+- Backplate drags only from the linework. Project tiles (home, Projects view) and project pages use the home surfaces and background; taller tiles with hover.
+- Headless Chromium only.
+
 # Handoff (2 Jan 2027, v43), awaiting approval
 - Header contents back to normal. Hero text and drawing inset from the panel edges. Width unchanged.
 - Headless Chromium only.

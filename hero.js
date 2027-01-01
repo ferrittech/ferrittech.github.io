@@ -29,9 +29,9 @@ const halt=()=>{vy=vp=env=phase=0};
 // sensitivity fades out inside the last 30 degrees before either limit
 const tilt=(p,d)=>{const lim=d>0?HI:LO,room=Math.abs(lim-p);return room>SOFT?p+d:lim-(lim-p)*Math.exp(-Math.abs(d)/SOFT)};
 const turn=(dx,dy)=>{yaw+=dx;pit=tilt(pit,dy);halt();dirty=true};
-c.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY];halt();c.setPointerCapture(ev.pointerId)};
+c.onpointerdown=ev=>{ptr=[ev.clientX,ev.clientY];const on=hit();if(ev.pointerType!=='mouse')ptr=null;if(!on)return;over=true;c.style.cursor='grabbing';drag=[ev.clientX,ev.clientY];halt();c.setPointerCapture(ev.pointerId)};
 c.onpointermove=ev=>{if(!drag)return;turn((ev.clientX-drag[0])*.008,(ev.clientY-drag[1])*.008);drag=[ev.clientX,ev.clientY]};
-c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>drag=null;
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>{if(drag){drag=null;moved=true}};
 c.onkeydown=ev=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[ev.key];if(k){ev.preventDefault();ev.stopPropagation();turn(...k)}};
 new ResizeObserver(()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();frame();dirty=true;}).observe(c);
 new IntersectionObserver(en=>{seen=en[0].isIntersecting}).observe(c);
@@ -92,7 +92,7 @@ R.setAnimationLoop(t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;if(window.h4d
 if(k&&go){if(t0===null)t0=t;k=left((t-t0)/1000);dirty=true} // clock time, so it stays in step with the text
 if(k<.02&&!drag)step(dt);
 if(!shown)sc=still?0:scrollT();else if(!still){const to=scrollT(),d=to-sc;if(Math.abs(d)>5e-4){sc+=d*(1-Math.exp(-dt*7));dirty=true}else if(sc!==to){sc=to;dirty=true}}
-if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?'':'default'}
+if((moved||(dirty&&ptr))&&t-last>80){moved=false;last=t;over=!!drag&&over||hit();c.style.cursor=over?drag?'grabbing':'grab':'default'}
 const h=over?1:0;if(hov!==h&&!still){hov+=(h-hov)*(1-Math.exp(-dt*12));if(Math.abs(h-hov)<.002)hov=h;dirty=true}
 if(!dirty)return;dirty=false;pose();silhouettes();R.render(S,C);
 if(!shown){shown=true;setTimeout(()=>{go=true;document.documentElement.classList.remove('h4wait')},Math.max(30,700-performance.now()))}});

@@ -517,3 +517,22 @@ body.home{width:auto;margin-inline:0}body.home>main{width:var(--w);margin-inline
 #bg{opacity:0;transition:opacity .6s ease-out}#bg.on{opacity:1}
 #bar{width:100%;transform:scaleX(0);transform-origin:0 50%}
 @media(prefers-reduced-motion:reduce){#bg{transition:none}}
+
+/* projects: same surfaces, edge and type as the home page */
+.proj::before,[data-v=pick]::before{display:none}
+:is(#list,#choose)>.pt.pt.pt{border:1px solid #ffffff1f;border-radius:14px;background:#0f171c99;box-shadow:none;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .35s,background-color .35s,box-shadow .45s}
+:is(#list,#choose)>.pt.pt.pt>.art{height:clamp(320px,30vw,500px);background:radial-gradient(70% 65% at 50% 50%,#477d8c26,transparent);border:0;border-bottom:1px solid #ffffff17;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+:is(#list,#choose)>.pt.pt.pt>b{padding:24px 28px 0;font:600 1.5rem/1.2 Head,sans-serif}
+:is(#list,#choose)>.pt.pt.pt>span{padding:10px 28px 26px;color:#b0bbc1;line-height:1.6}
+:is(#list,#choose)>.pt.pt.pt:is(:hover,:focus-visible){transform:translateY(-6px);border-color:#6a9dab;background:#14262ecc;box-shadow:0 26px 44px -26px #000}
+:is(#list,#choose)>.pt.pt.pt:is(:hover,:focus-visible)>.art{padding:24px;transform:scale(1.06)}
+[data-v=pick] .pg h1{font-size:clamp(3rem,5vw,4.6rem)}
+/* single project pages */
+.project-page{background:radial-gradient(60% 50% at 15% 10%,#477d8c40,transparent 70%),radial-gradient(50% 50% at 85% 60%,#477d8c2b,transparent 70%),#0a0f12 fixed}
+.project-page .project-hero,.project-page .project-aside,.project-page .project-hero-media{border:1px solid #ffffff1f;border-radius:14px;background:#0f171c99;box-shadow:none}
+.project-page .project-hero-media{min-height:360px;background:#0a101399}
+@media(prefers-reduced-motion:reduce){:is(#list,#choose)>.pt.pt.pt,:is(#list,#choose)>.pt.pt.pt>.art{transition:none!important;transform:none!important}}
+.vtrack>div{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+.project-page .vstage{border:1px solid #ffffff1f;border-radius:14px;background:#0f171c99}
+.vtrack>div{position:relative}
+.vtrack>div>img{position:absolute;inset:20px;width:calc(100% - 40px)!important;height:calc(100% - 40px)!important;object-fit:contain}
