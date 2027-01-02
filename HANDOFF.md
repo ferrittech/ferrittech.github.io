@@ -1,3 +1,7 @@
+# Handoff (2 Jan 2027, v50), awaiting approval
+- New intro copy on a 12-column grid (5/7 split). Intro, Overview and opening text use the gallery panel.
+- Headless Chromium only.
+
 # Handoff (2 Jan 2027, v49), awaiting approval
 - Failed model: still drawing matches live size, with a refresh message. Opening text fills the screen height.
 - Headless Chromium only.
