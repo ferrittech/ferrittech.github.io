@@ -1,3 +1,11 @@
+# Handoff (2 Jan 2027, v47), awaiting approval
+- Chip in renamed Back the project. Intro rewritten. "Why I made it" replaced by #open: three steps plus an empty .open-stage; --p on .opening is scroll progress for the future side-view illustration.
+- Headless Chromium only.
+
+# Handoff (2 Jan 2027, v46), awaiting approval
+- Support renamed Chip in. Footer is two panels, nav row removed. Note with Read more popup under both project lists.
+- Headless Chromium only.
+
 # Handoff (2 Jan 2027, v45), awaiting approval
 - Darker tiles and header. Arrow keys eased per frame. Footer restyled on a full black bar.
 - Headless Chromium only.

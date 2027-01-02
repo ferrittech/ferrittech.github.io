@@ -421,9 +421,9 @@ def project_page(project: dict) -> str:
 <meta property="og:image" content="https://ferrittech.github.io/assets/231139fa.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title} | Ferrit Tech"><meta name="twitter:description" content="{description[:200]}">
 <script type="application/ld+json">{schema_json}</script>
-<link rel="icon" href="/assets/icon.svg"><link rel="preload" href="/assets/barlow-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=31"><link rel="stylesheet" href="/hero.css?v=41">
+<link rel="icon" href="/assets/icon.svg"><link rel="preload" href="/assets/barlow-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/barlow-semi-condensed-600.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css?v=33"><link rel="stylesheet" href="/hero.css?v=42">
 </head><body class="project-page">
-<header><div class="wrap"><a class="logo" href="/"><img width="520" height="114" class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Projects</a><a href="/#gallery">Gallery</a><a href="/#support">Support</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img width="40" height="40" class="em" src="/assets/ft-disc.svg" alt=""></a></div></header>
+<header><div class="wrap"><a class="logo" href="/"><img width="520" height="114" class="wm" src="/assets/04155c7e.png" alt="Ferrit Tech"></a><nav><a href="/#home">Home</a><a href="/#pick">Projects</a><a href="/#gallery">Gallery</a><a href="/#support">Back the project</a><a href="/#contact">Contact</a></nav><a class="mark" href="/" aria-label="Home"><img width="40" height="40" class="em" src="/assets/ft-disc.svg" alt=""></a></div></header>
 <main class="project-main">
 <div class="project-breadcrumb"><a href="/#projects">Projects</a><span>/</span><span>{title}</span></div>
 <section class="project-hero{" has-versions" if version_selector(project) else ""}"><div class="project-hero-copy"><div class="project-kicker">{html.escape(project['category'])} <span>·</span> FERRIT TECH</div><h1>{title}</h1><p>{description}</p><div class="project-actions"><a class="project-primary" href="#guide">Read the guide</a>{'<a href="#downloads">Get the files</a>' if downloads_html else ""}<a class="project-primary" href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a><a href="/#projects">All projects</a></div></div><div class="project-hero-media">{cover}</div></section>
@@ -433,7 +433,7 @@ def project_page(project: dict) -> str:
 {gallery_html}
 <div class="project-end"><a href="/#projects">← Back to all projects</a><a href="{html.escape(project['github'], quote=True)}" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></div>
 </main>
-<footer class="end"><div class="end-in"><div class="end-base"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p><nav aria-label="Footer"><a href="/#pick">Projects</a><a href="/projects/ipod-5g-7g-shell/#downloads">Files</a><a href="/commissions/">Commissions</a><a href="/#contact">Contact</a><a href="https://github.com/ferrittech" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></div></footer>
+<footer class="end"><div class="end-in"><div class="end-base"><p>ferrit tech, Pretoria. Independent project, not affiliated with or authorised by Apple Inc.</p></div></div></footer>
 </body></html>'''
 
 

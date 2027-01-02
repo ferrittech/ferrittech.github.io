@@ -141,3 +141,22 @@ if(PRINTABLES)$('.cx-bar').insertAdjacentHTML('beforeend',`<a href="${PRINTABLES
 if(/^#(guides|g[-\/])/.test(location.hash))go()}
 load();
 
+
+/* "Read more": the footer panels in a popup, copied on open so there is one source of text */
+document.addEventListener('click',e=>{
+if(!e.target.closest('.more-open'))return;
+const cols=document.querySelector('footer.end .end-cols');if(!cols)return;
+const d=document.createElement('dialog');d.className='more';d.setAttribute('aria-label','Back the project, builds and contact');
+d.innerHTML='<form method="dialog"><button aria-label="Close">\u2715</button></form><footer class="end"></footer>';
+const c=cols.cloneNode(true);c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.prepend(c.lastElementChild);
+d.lastChild.append(c);
+d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('a'))d.close()});
+['wheel','touchstart','touchmove'].forEach(t=>d.addEventListener(t,ev=>ev.stopPropagation(),{passive:true}));
+d.addEventListener('close',()=>{d.remove();document.documentElement.style.overflow=''});
+document.body.append(d);document.documentElement.style.overflow='hidden';d.showModal()});
+
+/* opening section: scroll progress 0 to 1 in --p, ready to drive the side-view illustration */
+(()=>{const s=document.querySelector('.opening');if(!s)return;const li=s.querySelectorAll('li');let q=0;
+const run=()=>{q=0;const r=s.getBoundingClientRect();if(!r.height)return;const p=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
+s.style.setProperty('--p',p.toFixed(3));const on=Math.min(li.length-1,Math.floor(p*li.length));li.forEach((x,i)=>x.classList.toggle('on',i===on))};
+addEventListener('scroll',()=>{q=q||requestAnimationFrame(run)},{passive:true,capture:true});run()})();
