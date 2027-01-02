@@ -1,3 +1,7 @@
+# Handoff (2 Jan 2027, v49), awaiting approval
+- Failed model: still drawing matches live size, with a refresh message. Opening text fills the screen height.
+- Headless Chromium only.
+
 # Handoff (2 Jan 2027, v48), awaiting approval
 - Intro and opening sections have no tiles. Opening is pinned, scroll-driven (x1.3). Needs assets/open.svg: drawn exploded, groups faceplate, screws, backplate.
 - Tested with a dummy SVG, headless Chromium only.

@@ -597,3 +597,18 @@ dialog.more{position:fixed;inset:0;margin:auto;height:fit-content}
 .opening h3{font:600 1.4rem/1.2 Head,sans-serif;margin:0 0 8px}
 .opening li p{margin:0;max-width:44ch;line-height:1.7;color:#b0bbc1}
 @media(max-width:899px){.open-pin{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;padding-bottom:20px}.opening h2{margin:0 0 8px}.opening li{display:none;padding:8px 0;opacity:1}.opening li.on{display:block}}
+
+/* model failed: the still drawing takes the same size and spot as the live one (measured from it) */
+.hr4 figure.h4-failed{container-type:size}
+.hr4 figure.h4-failed img.h4-still{--h:min(81.5cqh,95cqw);position:absolute;left:49%;top:53%;width:calc(var(--h) * .953);height:var(--h);object-fit:contain;translate:-50% -50%}
+.h4-fail{position:absolute;left:0;right:0;top:calc(53% + min(81.5cqh,95cqw) / 2 + 8px);margin:0;text-align:center;font-size:13px;line-height:1.5;color:#929da3}
+.h4-fail button{padding:0;border:0;background:none;color:#9bd0de;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+/* opening text fills the height beside the drawing */
+@media(min-width:900px){
+.open-pin{grid-template-rows:minmax(0,1fr)}
+.open-pin>div{min-height:0;align-self:stretch;display:flex;flex-direction:column;padding-block:clamp(14px,4vh,72px)}
+.opening h2{font-size:clamp(2.6rem,min(5.4vw,8.5vh),5.6rem);margin:0 0 clamp(16px,3vh,40px)}
+.opening ol{flex:1;display:flex;flex-direction:column}
+.opening li{flex:1;display:flex;flex-direction:column;justify-content:center;border-top:1px solid #ffffff17;padding:8px 0}
+.opening h3{font-size:clamp(1.5rem,3.6vh,2.3rem)}
+.opening li p{font-size:clamp(1rem,2.2vh,1.3rem);max-width:40ch}}
