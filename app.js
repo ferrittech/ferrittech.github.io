@@ -155,8 +155,23 @@ d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('a'))d.close
 d.addEventListener('close',()=>{d.remove();document.documentElement.style.overflow=''});
 document.body.append(d);document.documentElement.style.overflow='hidden';d.showModal()});
 
-/* opening section: scroll progress 0 to 1 in --p, ready to drive the side-view illustration */
-(()=>{const s=document.querySelector('.opening');if(!s)return;const li=s.querySelectorAll('li');let q=0;
-const run=()=>{q=0;const r=s.getBoundingClientRect();if(!r.height)return;const p=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));
-s.style.setProperty('--p',p.toFixed(3));const on=Math.min(li.length-1,Math.floor(p*li.length));li.forEach((x,i)=>x.classList.toggle('on',i===on))};
-addEventListener('scroll',()=>{q=q||requestAnimationFrame(run)},{passive:true,capture:true});run()})();
+/* opening section: pinned while scrolling. assets/open.svg is drawn EXPLODED with groups
+   #faceplate, #screws, #backplate. It starts closed and separates. data-closed="px" on a group overrides its start offset. */
+(()=>{const s=document.querySelector('.opening');if(!s)return;const li=s.querySelectorAll('li'),st=s.querySelector('.open-stage');let q=0,parts=[];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const run=()=>{q=0;const r=s.getBoundingClientRect();if(!r.height)return;
+const p=Math.min(1,Math.max(0,(88-r.top)/Math.max(1,r.height-innerHeight+88)*1.3)),e=still.matches?1:p*p*(3-2*p);
+s.style.setProperty('--p',p.toFixed(3));parts.forEach(([g,dy])=>g.style.transform='translateY('+(dy*(1-e)).toFixed(2)+'px)');
+const on=Math.min(li.length-1,Math.floor(p*li.length));li.forEach((x,i)=>x.classList.toggle('on',i===on))};
+const ask=()=>{q=q||requestAnimationFrame(run)};
+addEventListener('scroll',ask,{passive:true,capture:true});addEventListener('resize',ask);
+const load=()=>fetch(st.dataset.src).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+const svg=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(svg.nodeName!=='svg')return;
+svg.querySelectorAll('script,foreignObject').forEach(x=>x.remove());svg.removeAttribute('width');svg.removeAttribute('height');
+st.replaceChildren(document.importNode(svg,true));
+const get=id=>st.querySelector('#'+id),box=id=>get(id)&&get(id).getBBox(),m=box('screws');
+parts=['faceplate','backplate'].filter(get).map(id=>{const g=get(id),b=box(id);
+const auto=m?m.y+m.height/2-(id==='faceplate'?b.y+b.height:b.y):0;
+const w=document.createElementNS('http://www.w3.org/2000/svg','g');g.replaceWith(w);w.append(g);
+return[w,g.dataset.closed!==undefined?+g.dataset.closed:auto]});run()}).catch(()=>{});
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();load()}},{rootMargin:'600px'}).observe(st);run()})();

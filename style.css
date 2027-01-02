@@ -581,13 +581,19 @@ dialog.more footer.end{display:block;border:0;padding:12px 16px 16px}
 @media(prefers-reduced-motion:reduce){dialog.more[open]{animation:none}}
 dialog.more{position:fixed;inset:0;margin:auto;height:fit-content}
 
-/* opening the iPod: steps beside the illustration stage */
-.opening{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:clamp(22px,4vw,56px);border:1px solid #ffffff1f;border-radius:14px;background:#080d11d1}
-@media(min-width:900px){.opening{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
-.opening h2{font:600 clamp(2.1rem,4vw,3.4rem)/1.04 Head,sans-serif;margin:0 0 28px}
+/* straight on the background, no tiles */
+#intro .intro{border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:clamp(40px,7vh,96px) clamp(20px,2.6vw,60px)}
+/* opening the iPod: drawing on the left uses the full screen height and stays while the section scrolls */
+#open.page{display:block;min-height:0;padding:0;overflow:visible}
+.opening{height:260vh}
+.open-pin{position:sticky;top:88px;height:calc(100vh - 88px);height:calc(100svh - 88px);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(24px,4vw,72px);align-items:center;padding-inline:clamp(20px,2.6vw,60px);box-sizing:border-box}
+.open-stage{height:100%;min-height:0;margin:0;display:grid;place-items:center;color:#7d888e;font-size:13px}
+.open-stage svg{width:100%;height:100%;min-height:0;overflow:visible}
+.open-stage svg :is(path,line,polyline,polygon,rect,circle,ellipse){fill:none!important;stroke:#dfe6e9!important;stroke-width:1px!important;vector-effect:non-scaling-stroke}
+.opening h2{font:600 clamp(2.1rem,4vw,3.4rem)/1.04 Head,sans-serif;margin:0 0 32px;text-wrap:balance}
 .opening ol{list-style:none;margin:0;padding:0}
-.opening li{padding:18px 0 18px 20px;border-left:2px solid #ffffff17;transition:border-color .35s}
-.opening li.on{border-color:#6a9dab}
-.opening h3{font:600 1.3rem/1.2 Head,sans-serif;margin:0 0 8px}
-.opening li p{margin:0;max-width:46ch;line-height:1.7;color:#b0bbc1}
-.open-stage{display:grid;place-items:center;min-height:clamp(300px,34vw,520px);margin:0;border:1px solid #ffffff17;border-radius:14px;background:radial-gradient(70% 65% at 50% 50%,#477d8c26,transparent);color:#7d888e;font-size:13px}
+.opening li{padding:18px 0;opacity:.35;transition:opacity .4s}
+.opening li.on{opacity:1}
+.opening h3{font:600 1.4rem/1.2 Head,sans-serif;margin:0 0 8px}
+.opening li p{margin:0;max-width:44ch;line-height:1.7;color:#b0bbc1}
+@media(max-width:899px){.open-pin{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;padding-bottom:20px}.opening h2{margin:0 0 8px}.opening li{display:none;padding:8px 0;opacity:1}.opening li.on{display:block}}

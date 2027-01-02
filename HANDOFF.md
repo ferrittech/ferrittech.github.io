@@ -1,3 +1,7 @@
+# Handoff (2 Jan 2027, v48), awaiting approval
+- Intro and opening sections have no tiles. Opening is pinned, scroll-driven (x1.3). Needs assets/open.svg: drawn exploded, groups faceplate, screws, backplate.
+- Tested with a dummy SVG, headless Chromium only.
+
 # Handoff (2 Jan 2027, v47), awaiting approval
 - Chip in renamed Back the project. Intro rewritten. "Why I made it" replaced by #open: three steps plus an empty .open-stage; --p on .opening is scroll progress for the future side-view illustration.
 - Headless Chromium only.
