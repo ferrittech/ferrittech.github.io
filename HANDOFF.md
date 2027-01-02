@@ -1,7 +1,3 @@
-# Handoff (2 Jan 2027, v50), awaiting approval
-- Soft full-width shade behind content sections. Intro is one paragraph about the brand. Footer without boxes.
-- Headless Chromium only.
-
 # Handoff (2 Jan 2027, v49), awaiting approval
 - Failed model: still drawing matches live size, with a refresh message. Opening text fills the screen height.
 - Headless Chromium only.
